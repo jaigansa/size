@@ -205,7 +205,6 @@
     pdfCommonUnit: document.getElementById('pdfCommonUnit'),
     pdfOnlyVerified: document.getElementById('pdfOnlyVerified'),
     chipPdfOnlyVerified: document.getElementById('chipPdfOnlyVerified'),
-    pdfVerifiedBadge: document.getElementById('pdfVerifiedBadge'),
     brandingDetails: document.getElementById('brandingDetails'),
     pdfLivePreview: document.getElementById('pdfLivePreview'),
     btnShareSheet: document.getElementById('btnShareSheet'),
@@ -1902,11 +1901,6 @@
       el.brandingDetails.open = !!(companyBranding.name || companyBranding.contact || companyBranding.logo);
     }
     const items = currentProject.items || [];
-    const verifiedCount = items.filter(i => i.verified).length;
-    if (el.pdfVerifiedBadge) {
-      el.pdfVerifiedBadge.textContent = `${verifiedCount}`;
-      el.pdfVerifiedBadge.title = `${verifiedCount} verified of ${items.length} items`;
-    }
     if (el.pdfIncludeSketch) {
       const hasSketch = !!currentProject.sketchData;
       el.pdfIncludeSketch.checked = hasSketch;

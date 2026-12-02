@@ -605,6 +605,17 @@
 
       <div class="popup-body">
         <div class="pdf-modal-layout">
+          <!-- Live Sheet Preview Box Container -->
+          <div class="pdf-preview-col">
+            <div class="pdf-preview-header">
+              <span class="form-label pdf-field-label" style="margin: 0;">Document Preview</span>
+              <span class="preview-badge">A4 Single Page</span>
+            </div>
+            <div class="pdf-preview-box" id="pdfLivePreview">
+              <!-- Dynamic live preview -->
+            </div>
+          </div>
+
           <div class="pdf-controls-col">
             <!-- PDF Options -->
             <div class="pdf-options-grid">
@@ -656,7 +667,6 @@
                 <label class="pdf-checkbox-chip chip-verified" id="chipPdfOnlyVerified" title="Export only items marked as verified">
                   <input type="checkbox" id="pdfOnlyVerified" class="custom-checkbox-input">
                   <span>Only Verified</span>
-                  <span class="chip-badge" id="pdfVerifiedBadge">0</span>
                 </label>
               </div>
             </div>
@@ -699,17 +709,6 @@
                 </div>
               </div>
             </details>
-          </div>
-
-          <!-- Live Sheet Preview Box Container -->
-          <div class="pdf-preview-col">
-            <div class="pdf-preview-header">
-              <span class="form-label pdf-field-label" style="margin: 0;">Document Preview</span>
-              <span class="preview-badge">A4 Single Page</span>
-            </div>
-            <div class="pdf-preview-box" id="pdfLivePreview">
-              <!-- Dynamic live preview -->
-            </div>
           </div>
         </div>
       </div>

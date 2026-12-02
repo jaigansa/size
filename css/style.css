@@ -980,17 +980,11 @@ summary:focus-visible,
   resize: vertical;
 }
 
-/* Responsive PDF Options Grid */
+/* PDF Options Grid */
 .pdf-options-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 10px;
-}
-
-@media (min-width: 440px) {
-  .pdf-options-grid {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  }
 }
 
 .pdf-field-group {
@@ -1504,7 +1498,7 @@ summary:focus-visible,
 .pdf-controls-col {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .pdf-preview-col {
@@ -1647,81 +1641,28 @@ summary:focus-visible,
   background: color-mix(in srgb, var(--accent-primary) 6%, var(--bg-surface-elevated));
 }
 
-/* Checked state for PDF chips */
+/* Checked state for PDF chips (theme-aware) */
 .pdf-checkbox-chip:has(input:disabled) {
-  opacity: 0.48;
+  opacity: 0.45;
   cursor: not-allowed;
   pointer-events: none;
 }
 
 .pdf-checkbox-chip:has(input:checked),
 .pdf-checkbox-chip.is-checked {
-  border-color: var(--accent-primary);
-  background: rgba(2, 132, 199, 0.09);
+  background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-surface-elevated));
   color: var(--text-primary);
   font-weight: 600;
 }
 
-[data-theme="obsidian"] .pdf-checkbox-chip:has(input:disabled) {
-  opacity: 0.48;
-  cursor: not-allowed;
-  pointer-events: none;
-}
-
-.pdf-checkbox-chip:has(input:checked),
-[data-theme="obsidian"] .pdf-checkbox-chip.is-checked {
-  background: rgba(0, 210, 255, 0.12);
-  border-color: var(--accent-primary);
-}
-
-[data-theme="blueprint"] .pdf-checkbox-chip:has(input:disabled) {
-  opacity: 0.48;
-  cursor: not-allowed;
-  pointer-events: none;
-}
-
-.pdf-checkbox-chip:has(input:checked),
-[data-theme="blueprint"] .pdf-checkbox-chip.is-checked {
-  background: rgba(56, 189, 248, 0.12);
-  border-color: var(--accent-primary);
-}
-
-[data-theme="workshop"] .pdf-checkbox-chip:has(input:disabled) {
-  opacity: 0.48;
-  cursor: not-allowed;
-  pointer-events: none;
-}
-
-.pdf-checkbox-chip:has(input:checked),
-[data-theme="workshop"] .pdf-checkbox-chip.is-checked {
-  background: rgba(245, 158, 11, 0.12);
-  border-color: var(--accent-primary);
-}
-
-[data-theme="emerald"] .pdf-checkbox-chip:has(input:disabled) {
-  opacity: 0.48;
-  cursor: not-allowed;
-  pointer-events: none;
-}
-
-.pdf-checkbox-chip:has(input:checked),
-[data-theme="emerald"] .pdf-checkbox-chip.is-checked {
-  background: rgba(52, 211, 153, 0.12);
-  border-color: var(--accent-primary);
-}
-
-/* Distinct Only Verified Chip */
+/* Only Verified Chip (fits symmetrically in 3x2 grid) */
 .pdf-checkbox-chip.chip-verified {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   padding: 0 10px;
-  border-color: var(--border-color);
 }
 
 .pdf-checkbox-chip.chip-verified:hover {
   color: var(--success);
+  background: color-mix(in srgb, var(--success) 8%, var(--bg-surface-elevated));
 }
 
 .pdf-checkbox-chip.chip-verified input[type="checkbox"]:checked {
@@ -1733,36 +1674,9 @@ summary:focus-visible,
 
 .pdf-checkbox-chip.chip-verified:has(input:checked),
 .pdf-checkbox-chip.chip-verified.is-checked {
-  border-color: var(--success);
   background: var(--success-bg);
   color: var(--text-primary);
   font-weight: 700;
-}
-
-.pdf-checkbox-chip .chip-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 6px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  border-radius: var(--radius-full);
-  background: var(--bg-surface);
-  color: var(--text-muted);
-  border: 1px solid var(--border-color);
-  line-height: 1;
-  margin-left: auto;
-  flex-shrink: 0;
-  transition: all 0.2s ease;
-}
-
-.pdf-checkbox-chip.chip-verified:has(input:checked) .chip-badge,
-.pdf-checkbox-chip.chip-verified.is-checked .chip-badge {
-  background: var(--success);
-  color: #ffffff;
-  border-color: var(--success);
 }
 
 /* 2. Measurement Modal: Verified Checkbox Card */
@@ -1975,7 +1889,13 @@ details[open] .branding-arrow {
 
 .branding-inputs-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+.branding-inputs-row .form-input {
+  min-width: 110px;
+  background: var(--bg-surface);
 }
 
 .branding-logo-row {
@@ -3743,7 +3663,7 @@ details[open] .branding-arrow {
   }
   #popupPdf .pdf-modal-layout {
     display: grid;
-    grid-template-columns: 290px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 290px;
     grid-template-rows: minmax(0, 1fr);
     gap: 16px;
     height: 100%;
@@ -3826,7 +3746,7 @@ details[open] .branding-arrow {
     padding: 8px 18px 10px 18px;
   }
   #popupPdf .pdf-modal-layout {
-    grid-template-columns: 270px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 270px;
     gap: 12px;
   }
 }
