@@ -107,24 +107,6 @@ const PDFGenerator = {
     yd: 0.9144
   },
 
-  // Area unit factors relative to one square meter (m²)
-  areaFactors: {
-    'sq m': 1,
-    'm²': 1,
-    'sq cm': 0.0001,
-    'cm²': 0.0001,
-    'sq mm': 0.000001,
-    'mm²': 0.000001,
-    'sq in': 0.00064516,
-    'in²': 0.00064516,
-    'sq ft': 0.09290304,
-    'ft²': 0.09290304,
-    'sq yd': 0.83612736,
-    'yd²': 0.83612736,
-    'ac': 4046.8564224,
-    'ha': 10000
-  },
-
   unitDecimals: { mm: 1, cm: 2, m: 4, in: 3, '"': 3, ft: 4, "'": 4, yd: 4 },
 
   convertLinear(value, fromUnit, toUnit) {
@@ -287,15 +269,15 @@ const PDFGenerator = {
     return parts.map(p => `${p.prefix} ${p.value}`).join(' × ');
   },
 
-  // Resolves an item for display in the requested common unit and area unit format.
-  // Linear dimensions scale to commonUnit. Area resolves to areaUnitFormat if given,
-  // or scales to commonUnit² / original unit².
-  getDisplayItem(item, commonUnit, areaUnitFormat) {
+  // Resolves an item for display in the requested common unit.
+  // Linear, area (unit²), and volume (unit³) all scale together.
+  getDisplayItem(item, commonUnit) {
     const geom = this.getItemGeometry(item);
     const fromUnit = item.unit || '';
 
     let displayValue = item.value;
     let displayUnit = fromUnit;
+    let displayArea = geom.area;
     let displayVolume = geom.volume;
     let converted = false;
 
@@ -306,43 +288,21 @@ const PDFGenerator = {
         const ratio = fromFactor / toFactor;
         displayValue = this.convertValueString(item.value, fromUnit, commonUnit);
         displayUnit = commonUnit;
-        displayVolume = geom.volume !== null ? geom.volume * ratio * ratio * ratio : null;
+        if (geom.area !== null) displayArea = geom.area * ratio * ratio;
+        if (geom.volume !== null) displayVolume = geom.volume * ratio * ratio * ratio;
         converted = true;
       }
     }
 
-    let displayArea = null;
-    let displayAreaUnit = '';
-
-    if (geom.area !== null) {
-      if (areaUnitFormat && this.areaFactors[areaUnitFormat]) {
-        const fromLinFactor = this.unitFactors[fromUnit] !== undefined ? this.unitFactors[fromUnit] : (this.unitFactors[displayUnit] || 1);
-        const areaSqM = geom.area * fromLinFactor * fromLinFactor;
-        const targetFactor = this.areaFactors[areaUnitFormat];
-        displayArea = areaSqM / targetFactor;
-        displayAreaUnit = areaUnitFormat;
-        converted = true;
-      } else {
-        if (commonUnit && fromUnit && commonUnit !== fromUnit) {
-          const fromFactor = this.unitFactors[fromUnit];
-          const toFactor = this.unitFactors[commonUnit];
-          const ratio = (fromFactor !== undefined && toFactor !== undefined) ? fromFactor / toFactor : 1;
-          displayArea = geom.area * ratio * ratio;
-        } else {
-          displayArea = geom.area;
-        }
-        displayAreaUnit = displayUnit ? `${displayUnit}²` : (fromUnit ? `${fromUnit}²` : '');
-      }
-    } else {
-      displayAreaUnit = areaUnitFormat || (displayUnit ? `${displayUnit}²` : '');
-    }
+    const areaUnit = displayUnit ? `${displayUnit}²` : (fromUnit ? `${fromUnit}²` : '');
 
     return {
       value: displayValue,
       unit: displayUnit,
       area: displayArea,
-      areaUnit: displayAreaUnit,
+      areaUnit,
       volume: displayVolume,
+      volumeUnit: displayUnit,
       converted
     };
   },
@@ -363,7 +323,6 @@ const PDFGenerator = {
       includeCategories: false,
       includeNotes: false,
       onlyVerified: false,
-      areaUnitFormat: '',
       companyName: '',
       companyContact: '',
       companyLogo: null
@@ -387,8 +346,7 @@ const PDFGenerator = {
     const totalItems = items.length;
     const verifiedCount = items.filter(i => i.verified).length;
     const commonUnit = opts.commonUnit || '';
-    const areaUnitFormat = opts.areaUnitFormat || '';
-    const displayItems = items.map(item => this.getDisplayItem(item, commonUnit, areaUnitFormat));
+    const displayItems = items.map(item => this.getDisplayItem(item, commonUnit));
     
     // Group categories
     const categories = [...new Set(items.map(i => i.category || 'General'))];
@@ -397,13 +355,13 @@ const PDFGenerator = {
     const areaByUnit = {};
     const volByUnit = {};
     displayItems.forEach(display => {
-      const u = display.unit || 'unit';
+      const vu = display.volumeUnit || display.unit || 'unit';
       const au = display.areaUnit || (display.unit ? `${display.unit}²` : 'unit²');
       if (display.area !== null) {
         areaByUnit[au] = (areaByUnit[au] || 0) + display.area;
       }
       if (display.volume !== null) {
-        volByUnit[u] = (volByUnit[u] || 0) + display.volume;
+        volByUnit[vu] = (volByUnit[vu] || 0) + display.volume;
       }
     });
 
@@ -428,7 +386,7 @@ const PDFGenerator = {
 
       const volCell = incVolume ? `
         <td class="print-val-cell print-vol-cell">
-          ${display.volume !== null ? `${this.formatNumber(display.volume)} <span class="print-unit-mini">${this.escapeHtml(unit)}³</span>` : '<span class="print-na">—</span>'}
+          ${display.volume !== null ? `${this.formatNumber(display.volume)} <span class="print-unit-mini">${this.escapeHtml(display.volumeUnit || unit)}³</span>` : '<span class="print-na">—</span>'}
         </td>
       ` : '';
 
@@ -685,8 +643,7 @@ const PDFGenerator = {
     const incCategories = (options.includeCategories !== undefined) ? !!options.includeCategories : false;
     const incNotes = (options.includeNotes !== undefined) ? !!options.includeNotes : false;
     const commonUnit = options.commonUnit || '';
-    const areaUnitFormat = options.areaUnitFormat || '';
-    const displayItems = items.map(item => this.getDisplayItem(item, commonUnit, areaUnitFormat));
+    const displayItems = items.map(item => this.getDisplayItem(item, commonUnit));
 
     // Dynamic column layout
     const totalTableWidth = width - margin * 2;
@@ -753,13 +710,13 @@ const PDFGenerator = {
 
     items.forEach((item, idx) => {
       const display = displayItems[idx];
-      const u = display.unit || 'unit';
+      const vu = display.volumeUnit || display.unit || 'unit';
       const au = display.areaUnit || (display.unit ? `${display.unit}2` : 'unit2');
       if (display.area !== null) {
         areaByUnit[au] = (areaByUnit[au] || 0) + display.area;
       }
       if (display.volume !== null) {
-        volByUnit[u] = (volByUnit[u] || 0) + display.volume;
+        volByUnit[vu] = (volByUnit[vu] || 0) + display.volume;
       }
 
       if (tableY < 120) return; // Prevent overflow beyond page
@@ -794,7 +751,7 @@ const PDFGenerator = {
 
       if (incVol) {
         lines.push(`0.7 0.45 0.05 rg`);
-        const vStr = display.volume !== null ? `${this.formatNumber(display.volume)} ${display.unit || ''}3` : '-';
+        const vStr = display.volume !== null ? `${this.formatNumber(display.volume)} ${display.volumeUnit || display.unit || ''}3` : '-';
         lines.push(`BT /F2 7.5 Tf ${colX.vol} ${tableY - 14} Td (${sanitize(vStr)}) Tj ET`);
       }
 
@@ -930,7 +887,7 @@ const PDFGenerator = {
 
     items.forEach((item, idx) => {
       const geom = this.getItemGeometry(item);
-      const display = this.getDisplayItem(item, options.commonUnit || '', options.areaUnitFormat || '');
+      const display = this.getDisplayItem(item, options.commonUnit || '');
       const row = [
         idx + 1,
         item.label || '',
@@ -942,7 +899,7 @@ const PDFGenerator = {
         row.push(display.area !== null ? `${Math.round(display.area * 100) / 100} ${aUnit}` : '');
       }
       if (incVolume) {
-        const vUnit = display.unit || item.unit || '';
+        const vUnit = display.volumeUnit || display.unit || item.unit || '';
         row.push(display.volume !== null ? `${Math.round(display.volume * 100) / 100} ${vUnit}³` : '');
       }
       if (incCategories) {

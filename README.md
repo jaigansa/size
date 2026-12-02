@@ -64,8 +64,8 @@ A mobile web application designed for rapid on-site measurement notes, photo ann
   - Create, switch, duplicate, and delete measurement projects.
   - Export and import full JSON backups (including custom templates and company branding).
 
-- **📲 Progressive Web App (PWA) & Offline Ready**:
-  - Includes `manifest.json` and `sw.js` (Service Worker) for 100% offline usage and "Add to Home Screen" installation.
+- **📲 Web App Manifest**:
+  - Includes `manifest.json` for "Add to Home Screen" metadata and icons.
 
 ---
 

@@ -355,17 +355,6 @@ const CADParser = {
   },
 
   /**
-   * Generates a live evaluation hint string for input hints
-   * e.g. "1' 5\" + 1/4\"" -> "= 1' 5 ¼\" (17.25 in)"
-   */
-  formatLiveHint(exprStr, targetUnit = 'in') {
-    if (!exprStr || !this.isCadExpression(exprStr)) return null;
-    const res = this.parse(exprStr, targetUnit);
-    if (!res || isNaN(res.value)) return null;
-    return this.formatPreview(res, targetUnit);
-  },
-
-  /**
    * Evaluates a single value string into a clean numeric value (for math/area/volume/sum)
    */
   evaluateToNumber(valStr, targetUnit = 'in') {

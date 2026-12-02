@@ -117,10 +117,7 @@
   // --- DOM Elements ---
   const el = {
     // Top Bar
-    displayProjectTitle: document.getElementById('displayProjectTitle'),
-    displayProjectCategory: document.getElementById('displayProjectCategory'),
     btnOpenProjects: document.getElementById('btnOpenProjects'),
-    btnHeaderRenameSheet: document.getElementById('btnHeaderRenameSheet'),
     btnOpenTheme: document.getElementById('btnOpenTheme'),
     btnOpenSketch: document.getElementById('btnOpenSketch'),
     btnOpenTemplates: document.getElementById('btnOpenTemplates'),
@@ -241,7 +238,6 @@
     pdfIncludeCategories: document.getElementById('pdfIncludeCategories'),
     pdfIncludeNotes: document.getElementById('pdfIncludeNotes'),
     pdfCommonUnit: document.getElementById('pdfCommonUnit'),
-    pdfAreaUnitFormat: document.getElementById('pdfAreaUnitFormat'),
     pdfOnlyVerified: document.getElementById('pdfOnlyVerified'),
     chipPdfOnlyVerified: document.getElementById('chipPdfOnlyVerified'),
     pdfVerifiedBadge: document.getElementById('pdfVerifiedBadge'),
@@ -407,13 +403,6 @@
     updateTemplateAppendCheckboxUI();
     syncAllCheckboxChips();
     renderAll();
-
-    // Register Service Worker for offline PWA
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(err => {
-        console.warn('SW registration skipped or failed:', err);
-      });
-    }
   }
 
   // ==========================================================================
@@ -537,8 +526,9 @@
   function renderHeaderAndStats() {
     if (!currentProject) return;
 
-    el.displayProjectTitle.textContent = currentProject.title || 'Untitled Sheet';
-    el.displayProjectCategory.textContent = currentProject.category || 'General';
+    if (el.btnOpenProjects) {
+      el.btnOpenProjects.title = currentProject.title ? `Sheets: ${currentProject.title}` : 'Sheets';
+    }
 
     // Visual Sketch Dot Indicator
     const hasSketch = !!currentProject.sketchData;
@@ -1323,21 +1313,6 @@
       .replace(/'/g, '&#39;');
   }
 
-  function getCategoryColorClass(catName) {
-    if (!catName) return 'cat-blue';
-    const c = String(catName).toLowerCase();
-    if (c.includes('wall') || c.includes('room') || c.includes('dim') || c.includes('interior')) return 'cat-blue';
-    if (c.includes('wind') || c.includes('door') || c.includes('open') || c.includes('glass')) return 'cat-emerald';
-    if (c.includes('top') || c.includes('leg') || c.includes('wood') || c.includes('assem') || c.includes('hard') || c.includes('shelf')) return 'cat-amber';
-    if (c.includes('chest') || c.includes('body') || c.includes('tail') || c.includes('arm') || c.includes('shoul') || c.includes('torso')) return 'cat-purple';
-    if (c.includes('box') || c.includes('freight') || c.includes('pack') || c.includes('weight') || c.includes('outer')) return 'cat-rose';
-
-    const colors = ['cat-blue', 'cat-emerald', 'cat-amber', 'cat-purple', 'cat-rose'];
-    let hash = 0;
-    for (let i = 0; i < catName.length; i++) hash += catName.charCodeAt(i);
-    return colors[Math.abs(hash) % colors.length];
-  }
-
   // ==========================================================================
   // MEASUREMENT ACTIONS (Add / Edit / Multi-Dim / Delete)
   // ==========================================================================
@@ -1359,22 +1334,22 @@
       activeDimMode = '3d';
       const vol = (l * w * h).toFixed(2).replace(/\.00$/, '');
       const area = (l * w).toFixed(2).replace(/\.00$/, '');
-      el.compositeCalcBadge.textContent = `📦 Vol: ${vol} ${unit}³ • Area: ${area} ${unit}²`;
+      el.compositeCalcBadge.textContent = `Vol: ${vol} ${unit}³ • Area: ${area} ${unit}²`;
       el.compositeCalcBadge.style.display = 'block';
     } else if (w > 0 && h > 0 && !(l > 0)) {
       activeDimMode = '2d';
       const area = (w * h).toFixed(2).replace(/\.00$/, '');
-      el.compositeCalcBadge.textContent = `📐 Area (W × H): ${area} ${unit}²`;
+      el.compositeCalcBadge.textContent = `Area (W × H): ${area} ${unit}²`;
       el.compositeCalcBadge.style.display = 'block';
     } else if (l > 0 && h > 0 && !(w > 0)) {
       activeDimMode = '2d';
       const area = (l * h).toFixed(2).replace(/\.00$/, '');
-      el.compositeCalcBadge.textContent = `📐 Area (L × H): ${area} ${unit}²`;
+      el.compositeCalcBadge.textContent = `Area (L × H): ${area} ${unit}²`;
       el.compositeCalcBadge.style.display = 'block';
     } else if (l > 0 && w > 0) {
       activeDimMode = '2d';
       const area = (l * w).toFixed(2).replace(/\.00$/, '');
-      el.compositeCalcBadge.textContent = `📐 Area: ${area} ${unit}²`;
+      el.compositeCalcBadge.textContent = `Area: ${area} ${unit}²`;
       el.compositeCalcBadge.style.display = 'block';
     } else {
       activeDimMode = '1d';
@@ -2047,9 +2022,6 @@
 
     if (currentProject && currentProject.id === projectId) {
       currentProject.title = trimmed;
-      if (el.displayProjectTitle) {
-        el.displayProjectTitle.textContent = trimmed;
-      }
     }
 
     saveData();
@@ -2278,7 +2250,6 @@
       includeNotes: incNotes,
       onlyVerified: onlyVerified,
       commonUnit: el.pdfCommonUnit ? el.pdfCommonUnit.value : '',
-      areaUnitFormat: el.pdfAreaUnitFormat ? el.pdfAreaUnitFormat.value : '',
       companyName: companyBranding.name || '',
       companyContact: companyBranding.contact || '',
       companyLogo: companyBranding.logo || null
@@ -2404,7 +2375,7 @@
     items.forEach((item, idx) => {
       const num = String(idx + 1).padStart(2, '0');
       const v = item.verified ? ' [✓]' : '';
-      const display = window.PDFGenerator.getDisplayItem(item, commonUnit, opts.areaUnitFormat || '');
+      const display = window.PDFGenerator.getDisplayItem(item, commonUnit);
       const u = display.unit || item.unit || '';
       const au = display.areaUnit || (u ? `${u}²` : 'unit²');
 
@@ -2867,13 +2838,6 @@
     el.btnEmptyAdd.addEventListener('click', openAddMeasurementModal);
     
     el.btnOpenProjects.addEventListener('click', () => openProjectsModal());
-    if (el.btnHeaderRenameSheet) {
-      el.btnHeaderRenameSheet.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (!currentProject) return;
-        openProjectsModal(currentProject.id);
-      });
-    }
     if (el.btnOpenSketch) {
       el.btnOpenSketch.addEventListener('click', openSketchModal);
     }
@@ -3373,15 +3337,6 @@
     if (el.pdfIncludeNotes) el.pdfIncludeNotes.addEventListener('change', updatePdfPreview);
     if (el.pdfOnlyVerified) el.pdfOnlyVerified.addEventListener('change', updatePdfPreview);
     if (el.pdfCommonUnit) el.pdfCommonUnit.addEventListener('change', updatePdfPreview);
-    if (el.pdfAreaUnitFormat) {
-      el.pdfAreaUnitFormat.addEventListener('change', () => {
-        if (el.pdfAreaUnitFormat.value && el.pdfIncludeArea && !el.pdfIncludeArea.checked) {
-          el.pdfIncludeArea.checked = true;
-          syncCheckboxChip(el.pdfIncludeArea.closest('.pdf-checkbox-chip'));
-        }
-        updatePdfPreview();
-      });
-    }
 
     // Sync all PDF checkbox chip visual active states on toggle
     document.querySelectorAll('.pdf-checkbox-chip input[type="checkbox"]').forEach(input => {
