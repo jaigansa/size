@@ -21,8 +21,6 @@
     {
       id: 'proj_default_01',
       title: 'New Measurement Sheet',
-      client: '',
-      category: 'General',
       updatedAt: new Date().toISOString(),
       sketchData: null,
       items: []
@@ -33,78 +31,57 @@
   const TEMPLATES = {
     room: {
       title: 'Room & Interior Dimensions',
-      category: 'Architecture',
       items: [
-        { label: 'Room Length', value: '', unit: 'cm', category: 'Dimensions', notes: 'Wall to wall' },
-        { label: 'Room Width', value: '', unit: 'cm', category: 'Dimensions', notes: 'Wall to wall' },
-        { label: 'Ceiling Height', value: '', unit: 'cm', category: 'Dimensions', notes: 'Floor to ceiling' },
-        { label: 'Main Window Width', value: '', unit: 'cm', category: 'Windows', notes: 'Frame outer edge' },
-        { label: 'Main Window Height', value: '', unit: 'cm', category: 'Windows', notes: 'Frame outer edge' },
-        { label: 'Door Opening Width', value: '', unit: 'cm', category: 'Doors', notes: 'Clear frame opening' },
-        { label: 'Door Opening Height', value: '', unit: 'cm', category: 'Doors', notes: 'Clear frame opening' }
+        { label: 'Room Length', value: '', unit: 'cm', notes: 'Wall to wall' },
+        { label: 'Room Width', value: '', unit: 'cm', notes: 'Wall to wall' },
+        { label: 'Ceiling Height', value: '', unit: 'cm', notes: 'Floor to ceiling' },
+        { label: 'Main Window Width', value: '', unit: 'cm', notes: 'Frame outer edge' },
+        { label: 'Main Window Height', value: '', unit: 'cm', notes: 'Frame outer edge' },
+        { label: 'Door Opening Width', value: '', unit: 'cm', notes: 'Clear frame opening' },
+        { label: 'Door Opening Height', value: '', unit: 'cm', notes: 'Clear frame opening' }
       ]
     },
     tailor: {
       title: 'Tailoring & Apparel Spec',
-      category: 'Tailoring',
       items: [
-        { label: 'Chest / Bust', value: '', unit: 'in', category: 'Upper Body', notes: 'Across fullest part' },
-        { label: 'Natural Waist', value: '', unit: 'in', category: 'Torso', notes: 'Narrowest point' },
-        { label: 'Hips / Seat', value: '', unit: 'in', category: 'Lower Body', notes: 'Fullest circumference' },
-        { label: 'Shoulder Width', value: '', unit: 'in', category: 'Shoulders', notes: 'Bone to bone' },
-        { label: 'Sleeve Outseam', value: '', unit: 'in', category: 'Arms', notes: 'Shoulder to wrist' },
-        { label: 'Inseam', value: '', unit: 'in', category: 'Legs', notes: 'Crotch to hem' },
-        { label: 'Outseam', value: '', unit: 'in', category: 'Legs', notes: 'Waistband to hem' },
-        { label: 'Neck Circumference', value: '', unit: 'in', category: 'Neck', notes: 'Base of neck' }
+        { label: 'Chest / Bust', value: '', unit: 'in', notes: 'Across fullest part' },
+        { label: 'Natural Waist', value: '', unit: 'in', notes: 'Narrowest point' },
+        { label: 'Hips / Seat', value: '', unit: 'in', notes: 'Fullest circumference' },
+        { label: 'Shoulder Width', value: '', unit: 'in', notes: 'Bone to bone' },
+        { label: 'Sleeve Outseam', value: '', unit: 'in', notes: 'Shoulder to wrist' },
+        { label: 'Inseam', value: '', unit: 'in', notes: 'Crotch to hem' },
+        { label: 'Outseam', value: '', unit: 'in', notes: 'Waistband to hem' },
+        { label: 'Neck Circumference', value: '', unit: 'in', notes: 'Base of neck' }
       ]
     },
     woodwork: {
       title: 'Carpentry & Cut List',
-      category: 'Woodworking',
       items: [
-        { label: 'Overall Length', value: '', unit: 'mm', category: 'Assembly', notes: 'Finished outer edge' },
-        { label: 'Overall Depth', value: '', unit: 'mm', category: 'Assembly', notes: 'Finished outer edge' },
-        { label: 'Overall Height', value: '', unit: 'mm', category: 'Assembly', notes: 'Finished outer edge' },
-        { label: 'Table Top Thickness', value: '', unit: 'mm', category: 'Top', notes: 'Hardwood plank' },
-        { label: 'Leg Clearance', value: '', unit: 'mm', category: 'Legs', notes: 'Apron to floor' },
-        { label: 'Shelf Inner Width', value: '', unit: 'mm', category: 'Shelving', notes: 'Dado to dado' },
-        { label: 'Shelf Depth', value: '', unit: 'mm', category: 'Shelving', notes: 'With overhang' }
+        { label: 'Overall Length', value: '', unit: 'mm', notes: 'Finished outer edge' },
+        { label: 'Overall Depth', value: '', unit: 'mm', notes: 'Finished outer edge' },
+        { label: 'Overall Height', value: '', unit: 'mm', notes: 'Finished outer edge' },
+        { label: 'Table Top Thickness', value: '', unit: 'mm', notes: 'Hardwood plank' },
+        { label: 'Leg Clearance', value: '', unit: 'mm', notes: 'Apron to floor' },
+        { label: 'Shelf Inner Width', value: '', unit: 'mm', notes: 'Dado to dado' },
+        { label: 'Shelf Depth', value: '', unit: 'mm', notes: 'With overhang' }
       ]
     },
     box: {
       title: 'Box & Package Freight',
-      category: 'Logistics',
       items: [
-        { label: 'Outer Length', value: '', unit: 'in', category: 'Outer', notes: 'Carton dimension' },
-        { label: 'Outer Width', value: '', unit: 'in', category: 'Outer', notes: 'Carton dimension' },
-        { label: 'Outer Height', value: '', unit: 'in', category: 'Outer', notes: 'Carton dimension' },
-        { label: 'Inner Usable Depth', value: '', unit: 'in', category: 'Inner', notes: 'Clearance with foam' },
-        { label: 'Gross Weight (lb)', value: '', unit: 'in', category: 'Weight', notes: 'Total packed' }
+        { label: 'Outer Length', value: '', unit: 'in', notes: 'Carton dimension' },
+        { label: 'Outer Width', value: '', unit: 'in', notes: 'Carton dimension' },
+        { label: 'Outer Height', value: '', unit: 'in', notes: 'Carton dimension' },
+        { label: 'Inner Usable Depth', value: '', unit: 'in', notes: 'Clearance with foam' },
+        { label: 'Gross Weight (lb)', value: '', unit: 'in', notes: 'Total packed' }
       ]
     }
   };
-
-  // Standard Default Category List
-  const DEFAULT_CATEGORIES = [
-    'General',
-    'Living Room',
-    'Bedroom',
-    'Kitchen',
-    'Bathroom',
-    'Windows & Doors',
-    'Cabinetry',
-    'Framing',
-    'Hardware',
-    'Electrical',
-    'Plumbing',
-    'Exterior'
-  ];
 
   // --- State ---
   let projects = [];
   let currentProject = null;
   let activeEditingItemId = null;
-  let currentFilterCategory = 'ALL';
   let searchQuery = '';
   let sketchPad = null;
   let lastDeletedItem = null;
@@ -130,15 +107,10 @@
     statMainUnit: document.getElementById('statMainUnit'),
     statUnitCount: document.getElementById('statUnitCount'),
     statTotalSum: document.getElementById('statTotalSum'),
-    statGroupCount: document.getElementById('statGroupCount'),
 
-    // Search & Category Dropdown
+    // Search
     searchFilterBar: document.querySelector('.search-filter-bar'),
     searchBoxUnified: document.getElementById('searchBoxUnified'),
-    searchCatDropdown: document.getElementById('searchCatDropdown'),
-    searchCatBtn: document.getElementById('searchCatBtn'),
-    searchCatLabel: document.getElementById('searchCatLabel'),
-    searchCatMenu: document.getElementById('searchCatMenu'),
     searchInput: document.getElementById('searchInput'),
     btnClearSearch: document.getElementById('btnClearSearch'),
 
@@ -177,10 +149,6 @@
     inputItemUnitBadge: document.getElementById('inputItemUnitBadge'),
     selectItemUnit: document.getElementById('selectItemUnit'),
     unitSelectDisplay: document.getElementById('unitSelectDisplay'),
-    inputItemCategory: document.getElementById('inputItemCategory'),
-    categoryInputWrapper: document.getElementById('categoryInputWrapper'),
-    btnCategoryDropdown: document.getElementById('btnCategoryDropdown'),
-    categoryDropdownMenu: document.getElementById('categoryDropdownMenu'),
     inputItemNotes: document.getElementById('inputItemNotes'),
     checkVerified: document.getElementById('checkVerified'),
     verifiedCheckboxCard: document.getElementById('verifiedCheckboxCard'),
@@ -189,8 +157,6 @@
     btnSaveAndNext: document.getElementById('btnSaveAndNext'),
     btnDeleteMeasurement: document.getElementById('btnDeleteMeasurement'),
     labelSuggestions: document.getElementById('labelSuggestions'),
-    categorySuggestions: document.getElementById('categorySuggestions'),
-    categoryList: document.getElementById('categoryList'),
 
     // Projects Modal
     popupProjects: document.getElementById('popupProjects'),
@@ -224,7 +190,6 @@
     // PDF Modal
     popupPdf: document.getElementById('popupPdf'),
     pdfTitleInput: document.getElementById('pdfTitleInput'),
-    pdfClientInput: document.getElementById('pdfClientInput'),
     pdfCompanyInput: document.getElementById('pdfCompanyInput'),
     pdfContactInput: document.getElementById('pdfContactInput'),
     pdfLogoInput: document.getElementById('pdfLogoInput'),
@@ -235,7 +200,6 @@
     pdfIncludeSign: document.getElementById('pdfIncludeSign'),
     pdfIncludeArea: document.getElementById('pdfIncludeArea'),
     pdfIncludeVolume: document.getElementById('pdfIncludeVolume'),
-    pdfIncludeCategories: document.getElementById('pdfIncludeCategories'),
     pdfIncludeNotes: document.getElementById('pdfIncludeNotes'),
     pdfCommonUnit: document.getElementById('pdfCommonUnit'),
     pdfOnlyVerified: document.getElementById('pdfOnlyVerified'),
@@ -244,7 +208,6 @@
     brandingDetails: document.getElementById('brandingDetails'),
     pdfLivePreview: document.getElementById('pdfLivePreview'),
     btnShareSheet: document.getElementById('btnShareSheet'),
-    btnExecutePrint: document.getElementById('btnExecutePrint'),
     btnDownloadPdf: document.getElementById('btnDownloadPdf'),
     btnDownloadCsv: document.getElementById('btnDownloadCsv'),
     btnCopyTextSummary: document.getElementById('btnCopyTextSummary'),
@@ -276,8 +239,7 @@
     selectBatchTargetUnit: document.getElementById('selectBatchTargetUnit'),
     btnBatchConvertUnits: document.getElementById('btnBatchConvertUnits'),
 
-    // Print Container & Toast
-    printPageLayout: document.getElementById('print-page-layout'),
+    // Toast
     toastContainer: document.getElementById('toastContainer')
   };
 
@@ -298,8 +260,6 @@
               if (p.items && p.items.length > 0 && p.items.some(i => i.id === 'm1' || i.id === 't1')) {
                 p.items = [];
                 p.title = 'New Measurement Sheet';
-                p.client = '';
-                p.category = 'General';
                 modified = true;
               }
             }
@@ -483,7 +443,6 @@
 
   function openPopup(modalElement) {
     if (!modalElement) return;
-    closeCategoryDropdown();
     modalElement.classList.add('active');
     document.body.style.overflow = 'hidden';
 
@@ -499,14 +458,12 @@
     modalElement.classList.remove('active');
     document.body.style.overflow = '';
     closeDimUnitDropdown();
-    closeModalCategoryDropdown();
   }
 
   function closeAllPopups() {
     document.querySelectorAll('.popup-overlay').forEach(p => p.classList.remove('active'));
     document.body.style.overflow = '';
     closeDimUnitDropdown();
-    closeModalCategoryDropdown();
   }
 
   // ==========================================================================
@@ -519,7 +476,6 @@
     }
 
     renderHeaderAndStats();
-    renderCategoryDropdown();
     renderMeasurementList();
   }
 
@@ -574,8 +530,6 @@
     });
 
     if (el.statTotalSum) el.statTotalSum.textContent = sumCount > 0 ? (Math.round(sum * 100) / 100) : '0';
-    const categories = new Set(items.map(i => i.category || 'General'));
-    if (el.statGroupCount) el.statGroupCount.textContent = `${categories.size} group${categories.size === 1 ? '' : 's'}`;
   }
 
   function parseFractionOrDecimal(valStr, defaultUnit = 'in') {
@@ -888,90 +842,6 @@
   }
 
   // ==========================================================================
-  // UNIFIED SEARCH & CATEGORY SELECTOR
-  // ==========================================================================
-
-  function renderCategoryDropdown() {
-    if (!currentProject) return;
-    const items = currentProject.items || [];
-
-    // Tally item counts per category actually present in the current sheet (no preset categories)
-    const catCounts = { ALL: items.length };
-    items.forEach(item => {
-      const cat = (item.category && item.category.trim()) ? item.category.trim() : 'General';
-      catCounts[cat] = (catCounts[cat] || 0) + 1;
-    });
-
-    // If current filter category no longer exists in available categories, reset to ALL
-    if (currentFilterCategory !== 'ALL' && !(currentFilterCategory in catCounts)) {
-      currentFilterCategory = 'ALL';
-    }
-
-    el.searchCatLabel.textContent = currentFilterCategory === 'ALL' ? 'All' : currentFilterCategory;
-    el.searchCatBtn.classList.toggle('has-filter', currentFilterCategory !== 'ALL');
-
-    // Build Menu Items
-    const categories = Object.keys(catCounts).filter(c => c !== 'ALL').sort();
-    let menuHtml = `
-      <button type="button" class="cat-menu-item search-cat-item ${currentFilterCategory === 'ALL' ? 'active' : ''}" data-cat="ALL">
-        <span class="cat-menu-name search-cat-name">All Categories</span>
-        <span class="cat-menu-count search-cat-count">${catCounts.ALL || 0}</span>
-      </button>
-    `;
-
-    categories.forEach(cat => {
-      const isSelected = currentFilterCategory === cat;
-      menuHtml += `
-        <button type="button" class="cat-menu-item search-cat-item ${isSelected ? 'active' : ''}" data-cat="${escapeHtml(cat)}">
-          <span class="cat-menu-name search-cat-name">${escapeHtml(cat)}</span>
-          <span class="cat-menu-count search-cat-count">${catCounts[cat]}</span>
-        </button>
-      `;
-    });
-
-    el.searchCatMenu.innerHTML = menuHtml;
-
-    // Attach click listeners to menu items
-    el.searchCatMenu.querySelectorAll('.cat-menu-item, .search-cat-item').forEach(itemEl => {
-      itemEl.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const selectedCat = itemEl.dataset.cat;
-        currentFilterCategory = selectedCat;
-        closeCategoryDropdown();
-        renderCategoryDropdown();
-        renderMeasurementList();
-      });
-    });
-  }
-
-  function toggleCategoryDropdown(e) {
-    if (e) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-    const isOpen = el.searchCatDropdown.classList.contains('open') || el.searchBoxUnified.classList.contains('dropdown-open');
-    if (isOpen) {
-      closeCategoryDropdown();
-    } else {
-      openCategoryDropdown();
-    }
-  }
-
-  function openCategoryDropdown() {
-    el.searchCatDropdown.classList.add('open');
-    el.searchBoxUnified.classList.add('dropdown-open');
-    if (el.searchFilterBar) el.searchFilterBar.classList.add('dropdown-open');
-    el.searchCatBtn.setAttribute('aria-expanded', 'true');
-  }
-
-  function closeCategoryDropdown() {
-    el.searchCatDropdown.classList.remove('open');
-    el.searchBoxUnified.classList.remove('dropdown-open');
-    if (el.searchFilterBar) el.searchFilterBar.classList.remove('dropdown-open');
-    el.searchCatBtn.setAttribute('aria-expanded', 'false');
-  }
-
-  // ==========================================================================
   // MEASUREMENT LIST & REORDERING
   // ==========================================================================
 
@@ -979,18 +849,12 @@
     if (!currentProject) return [];
     const items = currentProject.items || [];
     return items.filter(item => {
-      const matchesCategory = (currentFilterCategory === 'ALL') ||
-        ((item.category || 'General').toLowerCase() === currentFilterCategory.toLowerCase());
-
-      if (!matchesCategory) return false;
-
       if (!searchQuery) return true;
       const q = searchQuery.toLowerCase();
       const labelMatch = (item.label || '').toLowerCase().includes(q);
-      const catMatch = (item.category || '').toLowerCase().includes(q);
       const valMatch = (item.value || '').toLowerCase().includes(q);
       const noteMatch = (item.notes || '').toLowerCase().includes(q);
-      return labelMatch || catMatch || valMatch || noteMatch;
+      return labelMatch || valMatch || noteMatch;
     });
   }
 
@@ -1134,12 +998,10 @@
       return;
     }
 
-    // If project has items, but current search / filter returned zero matches
+    // If project has items, but current search returned zero matches
     if (filtered.length === 0) {
       el.emptyState.style.display = 'none';
-      const filterDesc = searchQuery
-        ? `search query "${escapeHtml(searchQuery)}"`
-        : `category "${escapeHtml(currentFilterCategory)}"`;
+      const filterDesc = `search query "${escapeHtml(searchQuery)}"`;
       el.measurementList.innerHTML = `
         <div class="empty-filter-state">
           <div class="empty-filter-icon">
@@ -1151,7 +1013,7 @@
           <div class="empty-filter-title">No matching measurements</div>
           <div class="empty-filter-desc">No measurements match ${filterDesc}</div>
           <button type="button" class="btn btn-secondary btn-sm" id="btnResetFilter" style="margin-top: 8px; cursor: pointer;">
-            Clear Search &amp; Filter
+            Clear Search
           </button>
         </div>
       `;
@@ -1161,7 +1023,6 @@
           searchQuery = '';
           el.searchInput.value = '';
           el.btnClearSearch.style.display = 'none';
-          currentFilterCategory = 'ALL';
           renderAll();
         };
       }
@@ -1195,9 +1056,7 @@
         `;
       });
 
-      const labelText = item.label
-        ? escapeHtml(item.label)
-        : (item.category && item.category !== 'General' ? escapeHtml(item.category) : 'Dimension');
+      const labelText = item.label ? escapeHtml(item.label) : 'Dimension';
 
       card.innerHTML = `
         <div class="card-main-col">
@@ -1357,169 +1216,6 @@
     }
   }
 
-  function openModalCategoryDropdown() {
-    if (!el.categoryInputWrapper) return;
-    el.categoryInputWrapper.classList.add('open');
-    if (el.btnCategoryDropdown) el.btnCategoryDropdown.setAttribute('aria-expanded', 'true');
-    const q = el.inputItemCategory ? el.inputItemCategory.value : '';
-    renderCategorySuggestions(q);
-  }
-
-  function closeModalCategoryDropdown() {
-    if (!el.categoryInputWrapper) return;
-    el.categoryInputWrapper.classList.remove('open');
-    if (el.btnCategoryDropdown) el.btnCategoryDropdown.setAttribute('aria-expanded', 'false');
-  }
-
-  function toggleModalCategoryDropdown() {
-    if (!el.categoryInputWrapper) return;
-    if (el.categoryInputWrapper.classList.contains('open')) {
-      closeModalCategoryDropdown();
-    } else {
-      openModalCategoryDropdown();
-    }
-  }
-
-  function renderCategorySuggestions(filterQuery = '') {
-    const items = (currentProject && currentProject.items) ? currentProject.items : [];
-
-    // Tally existing categories actually used in this sheet
-    const existingCounts = {};
-    items.forEach(it => {
-      const cat = (it.category && it.category.trim()) ? it.category.trim() : 'General';
-      existingCounts[cat] = (existingCounts[cat] || 0) + 1;
-    });
-
-    const existingCats = Object.keys(existingCounts).sort((a, b) => {
-      // Sort by count descending, then alphabetically
-      if (existingCounts[b] !== existingCounts[a]) {
-        return existingCounts[b] - existingCounts[a];
-      }
-      return a.localeCompare(b);
-    });
-
-    // Preset categories not yet used in this sheet
-    const unusedPresets = DEFAULT_CATEGORIES.filter(cat => !existingCounts[cat]);
-
-    // All available categories combined
-    const allCombined = [...existingCats, ...unusedPresets];
-
-    const q = (filterQuery || '').toLowerCase().trim();
-    const currentVal = (el.inputItemCategory ? el.inputItemCategory.value.trim() : '');
-
-    // 1. Update Datalist so keyboard typing gets autocomplete
-    if (el.categoryList) {
-      el.categoryList.innerHTML = allCombined.map(c => `<option value="${escapeHtml(c)}">`).join('');
-    }
-
-    // 2. Render Dropdown Menu (Existing categories highlighted with counts & presets)
-    if (el.categoryDropdownMenu) {
-      let menuHtml = '';
-
-      const filteredExisting = q 
-        ? existingCats.filter(c => c.toLowerCase().includes(q))
-        : existingCats;
-      const filteredPresets = q 
-        ? unusedPresets.filter(c => c.toLowerCase().includes(q))
-        : unusedPresets;
-
-      if (filteredExisting.length > 0) {
-        menuHtml += `<div class="category-menu-header">Used in this Sheet (${filteredExisting.length})</div>`;
-        filteredExisting.forEach(cat => {
-          const isSelected = currentVal.toLowerCase() === cat.toLowerCase();
-          const count = existingCounts[cat] || 0;
-          menuHtml += `
-            <button type="button" class="cat-menu-item ${isSelected ? 'active' : ''}" data-cat="${escapeHtml(cat)}">
-              <span class="cat-menu-name">
-                <span class="category-menu-dot"></span>
-                <span>${escapeHtml(cat)}</span>
-              </span>
-              <span class="cat-menu-count">${count}</span>
-            </button>
-          `;
-        });
-      }
-
-      if (filteredPresets.length > 0) {
-        if (filteredExisting.length > 0) {
-          menuHtml += `<div class="category-menu-divider"></div>`;
-        }
-        menuHtml += `<div class="category-menu-header">Preset Categories</div>`;
-        filteredPresets.forEach(cat => {
-          const isSelected = currentVal.toLowerCase() === cat.toLowerCase();
-          menuHtml += `
-            <button type="button" class="cat-menu-item ${isSelected ? 'active' : ''}" data-cat="${escapeHtml(cat)}">
-              <span class="cat-menu-name">
-                <span class="category-menu-dot" style="opacity: 0.35;"></span>
-                <span>${escapeHtml(cat)}</span>
-              </span>
-            </button>
-          `;
-        });
-      }
-
-      // If user typed something not in list, provide quick "Add new" option
-      if (q && !allCombined.some(c => c.toLowerCase() === q)) {
-        menuHtml += `
-          <div class="category-menu-divider"></div>
-          <button type="button" class="cat-menu-item" data-cat="${escapeHtml(currentVal)}">
-            <span class="cat-menu-name" style="color: var(--accent-primary); font-weight: 600;">
-              <span>+ Use "${escapeHtml(currentVal)}"</span>
-            </span>
-          </button>
-        `;
-      }
-
-      if (!menuHtml) {
-        menuHtml = `<div class="category-menu-empty">No matching categories</div>`;
-      }
-
-      el.categoryDropdownMenu.innerHTML = menuHtml;
-
-      // Bind click listeners on menu items
-      el.categoryDropdownMenu.querySelectorAll('.cat-menu-item').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const chosen = btn.dataset.cat;
-          if (el.inputItemCategory) {
-            el.inputItemCategory.value = chosen;
-          }
-          closeModalCategoryDropdown();
-          renderCategorySuggestions();
-          if (el.inputItemNotes) el.inputItemNotes.focus();
-        });
-      });
-    }
-
-    // 3. Render Quick-Repeat Chips (Top existing categories)
-    if (el.categorySuggestions) {
-      const chipsToShow = (existingCats.length > 0 ? existingCats : DEFAULT_CATEGORIES).slice(0, 6);
-      el.categorySuggestions.innerHTML = chipsToShow.map(cat => {
-        const isMatched = currentVal.toLowerCase() === cat.toLowerCase();
-        const count = existingCounts[cat];
-        return `
-          <button type="button" class="sugg-chip ${isMatched ? 'active' : ''}" data-cat="${escapeHtml(cat)}">
-            ${escapeHtml(cat)}${count ? ` (${count})` : ''}
-          </button>
-        `;
-      }).join('');
-
-      el.categorySuggestions.querySelectorAll('.sugg-chip').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const chosen = btn.dataset.cat;
-          if (el.inputItemCategory) {
-            el.inputItemCategory.value = chosen;
-          }
-          closeModalCategoryDropdown();
-          renderCategorySuggestions();
-        });
-      });
-    }
-  }
-
   function updateVerifiedCheckboxUI() {
     if (!el.checkVerified) return;
     const isChecked = el.checkVerified.checked;
@@ -1561,16 +1257,8 @@
     lastActiveDimInput = el.inputDimL;
     if (el.compositeCalcBadge) el.compositeCalcBadge.style.display = 'none';
 
-    // Retain last used unit and category for quick consecutive note taking
+    // Retain last used unit for quick consecutive note taking
     const lastItem = currentProject.items && currentProject.items[currentProject.items.length - 1];
-    if (currentFilterCategory !== 'ALL') {
-      el.inputItemCategory.value = currentFilterCategory;
-    } else if (lastItem && lastItem.category) {
-      el.inputItemCategory.value = lastItem.category;
-    } else {
-      el.inputItemCategory.value = 'General';
-    }
-
     if (lastItem) {
       el.selectItemUnit.value = lastItem.unit || 'cm';
     } else {
@@ -1580,7 +1268,6 @@
     syncUnitDisplay();
     applyKbdMode(currentKbdMode, false);
 
-    renderCategorySuggestions();
     openPopup(el.popupMeasurement);
   }
 
@@ -1594,7 +1281,6 @@
     el.selectItemUnit.value = item.unit || 'cm';
     lastSelectedUnit = el.selectItemUnit.value;
     syncUnitDisplay();
-    el.inputItemCategory.value = item.category || '';
     el.inputItemNotes.value = item.notes || '';
     if (el.checkVerified) el.checkVerified.checked = !!item.verified;
     updateVerifiedCheckboxUI();
@@ -1670,7 +1356,6 @@
     lastActiveDimInput = (el.inputDimW && el.inputDimW.value && !el.inputDimL.value) ? el.inputDimW : (el.inputDimH && el.inputDimH.value && !el.inputDimL.value ? el.inputDimH : el.inputDimL);
     applyKbdMode(currentKbdMode, false);
     updateCompositeCalc();
-    renderCategorySuggestions();
     openPopup(el.popupMeasurement);
   }
 
@@ -1754,7 +1439,6 @@
 
     if (el.inputItemValue) el.inputItemValue.value = value;
 
-    const category = el.inputItemCategory.value.trim() || 'General';
     let notes = el.inputItemNotes.value.trim();
     const verified = el.checkVerified ? el.checkVerified.checked : false;
 
@@ -1780,7 +1464,6 @@
         item.label = label;
         item.value = value;
         item.unit = unit;
-        item.category = category;
         item.notes = notes;
         item.verified = verified;
         showToast('✓ Measurement updated');
@@ -1796,7 +1479,6 @@
         label,
         value,
         unit,
-        category,
         notes,
         verified,
         createdAt: new Date().toISOString()
@@ -1918,8 +1600,6 @@
             <div class="project-card-meta">
               <span class="project-meta-pill">${itemCount} item${itemCount === 1 ? '' : 's'}</span>
               <span class="project-meta-dot">&bull;</span>
-              <span>${escapeHtml(proj.category || 'General')}</span>
-              <span class="project-meta-dot">&bull;</span>
               <span>${dateStr}</span>
             </div>
           </div>
@@ -2034,7 +1714,6 @@
     const found = projects.find(p => p.id === projectId);
     if (found) {
       currentProject = found;
-      currentFilterCategory = 'ALL';
       searchQuery = '';
       el.searchInput.value = '';
       saveData();
@@ -2048,15 +1727,12 @@
     const newProj = {
       id: 'proj_' + Date.now().toString(36),
       title: title || 'New Measurement Sheet',
-      client: '',
-      category: 'General',
       updatedAt: new Date().toISOString(),
       sketchData: null,
       items: []
     };
     projects.unshift(newProj);
     currentProject = newProj;
-    currentFilterCategory = 'ALL';
     searchQuery = '';
     el.searchInput.value = '';
     saveData();
@@ -2215,8 +1891,8 @@
 
   function openPdfModal() {
     if (!currentProject) return;
-    el.pdfTitleInput.value = currentProject.title ? `MEASUREMENT SHEET: ${currentProject.title.toUpperCase()}` : 'MEASUREMENT SPECIFICATION SHEET';
-    el.pdfClientInput.value = currentProject.client || '';
+    const projTitle = (currentProject.title || '').trim();
+    el.pdfTitleInput.value = (projTitle && projTitle !== 'New Measurement Sheet') ? projTitle.toUpperCase() : 'SIZE SHEET';
     if (el.brandingDetails) {
       el.brandingDetails.open = !!(companyBranding.name || companyBranding.contact || companyBranding.logo);
     }
@@ -2226,6 +1902,16 @@
       el.pdfVerifiedBadge.textContent = `${verifiedCount}`;
       el.pdfVerifiedBadge.title = `${verifiedCount} verified of ${items.length} items`;
     }
+    if (el.pdfIncludeSketch) {
+      const hasSketch = !!currentProject.sketchData;
+      el.pdfIncludeSketch.checked = hasSketch;
+      el.pdfIncludeSketch.disabled = !hasSketch;
+      const sketchChip = el.pdfIncludeSketch.closest('.pdf-checkbox-chip');
+      if (sketchChip) {
+        sketchChip.style.opacity = hasSketch ? '' : '0.5';
+        sketchChip.title = hasSketch ? 'Include diagram sketch in print/PDF' : 'No diagram sketch saved yet';
+      }
+    }
     syncAllCheckboxChips();
     updatePdfPreview();
     openPopup(el.popupPdf);
@@ -2234,19 +1920,16 @@
   function getPdfExportOptions() {
     const incArea = el.pdfIncludeArea ? el.pdfIncludeArea.checked : false;
     const incVolume = el.pdfIncludeVolume ? el.pdfIncludeVolume.checked : false;
-    const incCategories = el.pdfIncludeCategories ? el.pdfIncludeCategories.checked : false;
     const incNotes = el.pdfIncludeNotes ? el.pdfIncludeNotes.checked : false;
     const onlyVerified = el.pdfOnlyVerified ? el.pdfOnlyVerified.checked : false;
     return {
-      title: el.pdfTitleInput.value || 'MEASUREMENT SHEET',
-      client: el.pdfClientInput.value || 'General',
+      title: el.pdfTitleInput.value || 'SIZE SHEET',
       includeSketch: el.pdfIncludeSketch ? el.pdfIncludeSketch.checked : false,
       includeSignature: el.pdfIncludeSign ? el.pdfIncludeSign.checked : false,
       compact: true,
       includeArea: incArea,
       includeVolume: incVolume,
       includeAreaVolume: incArea || incVolume,
-      includeCategories: incCategories,
       includeNotes: incNotes,
       onlyVerified: onlyVerified,
       commonUnit: el.pdfCommonUnit ? el.pdfCommonUnit.value : '',
@@ -2270,14 +1953,6 @@
 
     // Render directly into preview box for full native scrolling
     el.pdfLivePreview.innerHTML = sheetHtml;
-
-    // Populate hidden #print-page-layout for native @media print
-    el.printPageLayout.innerHTML = sheetHtml;
-  }
-
-  function executePrint() {
-    updatePdfPreview();
-    window.print();
   }
 
   function downloadPdfFile() {
@@ -2365,7 +2040,6 @@
     const commonUnit = opts.commonUnit || '';
     let text = `📐 ${proj.title.toUpperCase()}${opts.onlyVerified ? ' (VERIFIED ONLY)' : ''}\n`;
     text += `Date: ${new Date().toLocaleDateString()}\n`;
-    if (proj.client) text += `Client: ${proj.client}\n`;
     if (companyBranding && companyBranding.name) text += `Contractor: ${companyBranding.name}\n`;
     text += `------------------------------------\n`;
 
@@ -2399,7 +2073,6 @@
         ? window.PDFGenerator.formatPrintValueText(display.value, item.label, u)
         : display.value;
       text += `${num}. ${item.label}${v}: ${printVal} ${u}${extra}`;
-      if (opts.includeCategories && item.category) text += ` [${item.category}]`;
       if (opts.includeNotes && item.notes) text += ` (${item.notes})`;
       text += `\n`;
     });
@@ -2514,7 +2187,6 @@
             label: item.label,
             value: item.value,
             unit: item.unit || 'cm',
-            category: item.category || 'General',
             notes: item.notes || '',
             verified: !!item.verified,
             createdAt: new Date().toISOString()
@@ -2591,7 +2263,6 @@
         label: item.label,
         value: item.value || '',
         unit: item.unit || 'cm',
-        category: item.category || 'General',
         notes: item.notes || '',
         createdAt: new Date().toISOString()
       });
@@ -2620,7 +2291,6 @@
         label: item.label,
         value: item.value || '',
         unit: item.unit || 'cm',
-        category: item.category || 'General',
         notes: item.notes || '',
         createdAt: new Date().toISOString()
       });
@@ -2646,12 +2316,10 @@
     const newTemplate = {
       id: 'cust_' + Date.now().toString(36),
       title: name.trim(),
-      category: currentProject.category || 'Custom',
       items: currentProject.items.map(i => ({
         label: i.label,
         value: '', // Blank value for fresh filling
         unit: i.unit,
-        category: i.category,
         notes: i.notes
       }))
     };
@@ -2683,7 +2351,7 @@
             ${escapeHtml(tmpl.title)}
           </div>
           <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">
-            ${tmpl.items.length} items &bull; ${escapeHtml(tmpl.category || 'Custom')}
+            ${tmpl.items.length} items
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
@@ -3076,21 +2744,6 @@
       });
     });
 
-    // Category dropdown toggle inside search bar
-    el.searchCatBtn.addEventListener('click', toggleCategoryDropdown);
-    const handleOutsideCategoryClose = (e) => {
-      if (el.searchBoxUnified && !el.searchBoxUnified.contains(e.target)) {
-        closeCategoryDropdown();
-      }
-    };
-    document.addEventListener('pointerdown', handleOutsideCategoryClose);
-    document.addEventListener('click', handleOutsideCategoryClose);
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeCategoryDropdown();
-      }
-    });
-
     // Search query input
     el.searchInput.addEventListener('input', (e) => {
       searchQuery = e.target.value.trim();
@@ -3123,41 +2776,6 @@
         });
       });
     }
-
-    // Category input auto-updates suggestion chip highlight & dropdown trigger
-    if (el.inputItemCategory) {
-      el.inputItemCategory.addEventListener('input', () => {
-        openModalCategoryDropdown();
-        renderCategorySuggestions(el.inputItemCategory.value);
-      });
-      el.inputItemCategory.addEventListener('focus', () => {
-        openModalCategoryDropdown();
-      });
-      el.inputItemCategory.addEventListener('click', () => {
-        openModalCategoryDropdown();
-      });
-    }
-
-    if (el.btnCategoryDropdown) {
-      el.btnCategoryDropdown.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        toggleModalCategoryDropdown();
-      });
-    }
-
-    // Close category dropdown on outside click or Escape
-    document.addEventListener('click', (e) => {
-      if (el.categoryInputWrapper && !el.categoryInputWrapper.contains(e.target)) {
-        closeModalCategoryDropdown();
-      }
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && el.categoryInputWrapper && el.categoryInputWrapper.classList.contains('open')) {
-        closeModalCategoryDropdown();
-      }
-    });
 
     // Track active/focused input among L, W, H for helpers & keyboard
     lastActiveDimInput = el.inputDimL || el.inputItemValue;
@@ -3326,14 +2944,12 @@
 
     // PDF options & branding changes
     el.pdfTitleInput.addEventListener('input', updatePdfPreview);
-    el.pdfClientInput.addEventListener('input', updatePdfPreview);
     if (el.pdfCompanyInput) el.pdfCompanyInput.addEventListener('input', updatePdfPreview);
     if (el.pdfContactInput) el.pdfContactInput.addEventListener('input', updatePdfPreview);
     el.pdfIncludeSketch.addEventListener('change', updatePdfPreview);
     el.pdfIncludeSign.addEventListener('change', updatePdfPreview);
     if (el.pdfIncludeArea) el.pdfIncludeArea.addEventListener('change', updatePdfPreview);
     if (el.pdfIncludeVolume) el.pdfIncludeVolume.addEventListener('change', updatePdfPreview);
-    if (el.pdfIncludeCategories) el.pdfIncludeCategories.addEventListener('change', updatePdfPreview);
     if (el.pdfIncludeNotes) el.pdfIncludeNotes.addEventListener('change', updatePdfPreview);
     if (el.pdfOnlyVerified) el.pdfOnlyVerified.addEventListener('change', updatePdfPreview);
     if (el.pdfCommonUnit) el.pdfCommonUnit.addEventListener('change', updatePdfPreview);
@@ -3355,7 +2971,6 @@
 
     // Share & export actions
     if (el.btnShareSheet) el.btnShareSheet.addEventListener('click', executeShareSheet);
-    el.btnExecutePrint.addEventListener('click', executePrint);
     el.btnDownloadPdf.addEventListener('click', downloadPdfFile);
     if (el.btnDownloadCsv) el.btnDownloadCsv.addEventListener('click', downloadCsvFile);
     el.btnCopyTextSummary.addEventListener('click', () => copyTextSummary());

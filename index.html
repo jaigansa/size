@@ -4,10 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff" id="metaThemeColor">
-  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="description" content="Mobile app for measurement notes and single-page PDF printing. Single screen, zero tabs, pure popups.">
   <title>SizeNotes - Measurement Notes & PDF Print</title>
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -80,7 +82,7 @@
       </div>
     </header>
 
-    <!-- Unified Search & Category Filter Bar (Category Dropdown integrated on the right side) -->
+    <!-- Search Bar -->
     <section class="search-filter-bar">
       <div class="search-box-unified" id="searchBoxUnified">
         <!-- Search Input (Left Side) -->
@@ -96,27 +98,6 @@
               <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
           </button>
-        </div>
-
-        <div class="search-divider"></div>
-
-        <!-- Integrated Category Dropdown Button (Right Side) -->
-        <div class="search-cat-dropdown" id="searchCatDropdown">
-          <button type="button" class="search-cat-btn" id="searchCatBtn" aria-haspopup="true" aria-expanded="false" title="Filter by Category">
-            <svg class="search-cat-icon" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
-              <line x1="7" y1="7" x2="7.01" y2="7"></line>
-            </svg>
-            <span class="search-cat-label" id="searchCatLabel">All</span>
-            <svg class="search-cat-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-          </button>
-
-          <!-- Dropdown List Popup -->
-          <div class="search-cat-menu" id="searchCatMenu" role="menu">
-            <!-- Dynamically populated with category options + counts -->
-          </div>
         </div>
       </div>
     </section>
@@ -360,42 +341,6 @@
           </div>
         </div>
 
-        <!-- Category Tag & Existing List Dropdown -->
-        <div class="form-group category-form-group">
-          <div class="category-label-row">
-            <label class="form-label" for="inputItemCategory">Category</label>
-            <span class="category-helper-hint">Saved</span>
-          </div>
-
-          <div class="category-input-wrapper" id="categoryInputWrapper">
-            <input type="text" id="inputItemCategory" class="form-input category-input" placeholder="Room or category" list="categoryList" autocomplete="off">
-            <button type="button" class="category-dropdown-toggle-btn" id="btnCategoryDropdown" aria-haspopup="true" aria-expanded="false" title="Show existing categories list">
-              <svg class="category-dropdown-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </button>
-            <div class="category-dropdown-menu" id="categoryDropdownMenu" role="menu"></div>
-          </div>
-
-          <!-- Quick-repeat suggestion chips -->
-          <div class="suggestion-chips category-suggestion-chips" id="categorySuggestions"></div>
-
-          <datalist id="categoryList">
-            <option value="General">
-            <option value="Living Room">
-            <option value="Bedroom">
-            <option value="Kitchen">
-            <option value="Bathroom">
-            <option value="Windows & Doors">
-            <option value="Cabinetry">
-            <option value="Framing">
-            <option value="Hardware">
-            <option value="Electrical">
-            <option value="Plumbing">
-            <option value="Exterior">
-          </datalist>
-        </div>
-
         <!-- Notes / Specs -->
         <div class="form-group">
           <label class="form-label" for="inputItemNotes">Notes (Optional)</label>
@@ -637,12 +582,13 @@
       <div class="popup-header">
         <div class="popup-drag-handle"></div>
         <div class="popup-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
-            <polyline points="6 9 6 2 18 2 18 9"></polyline>
-            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-            <rect x="6" y="14" width="12" height="8"></rect>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
           </svg>
-          <span>Print / Export PDF</span>
+          <span>Export PDF</span>
         </div>
         <button class="popup-close-btn" data-close-popup title="Close popup" aria-label="Close popup">&times;</button>
       </div>
@@ -652,17 +598,13 @@
           <div class="pdf-controls-col">
             <!-- PDF Options -->
             <div class="pdf-options-grid">
-              <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label" for="pdfTitleInput" style="margin-bottom: 4px; font-size: 0.74rem;">Title</label>
-                <input type="text" id="pdfTitleInput" class="form-input" value="MEASUREMENT SPECIFICATION SHEET" style="padding: 6px 10px; font-size: 0.8rem;">
+              <div class="form-group pdf-field-group">
+                <label class="form-label pdf-field-label" for="pdfTitleInput">Document Title</label>
+                <input type="text" id="pdfTitleInput" class="form-input pdf-compact-input" value="SIZE SHEET">
               </div>
-              <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label" for="pdfClientInput" style="margin-bottom: 4px; font-size: 0.74rem;">Client / Site</label>
-                <input type="text" id="pdfClientInput" class="form-input" placeholder="Client name" style="padding: 6px 10px; font-size: 0.8rem;">
-              </div>
-              <div class="form-group pdf-common-unit-group" style="margin-bottom: 0;">
-                <label class="form-label" for="pdfCommonUnit" style="margin-bottom: 4px; font-size: 0.74rem;">Print Unit</label>
-                <select id="pdfCommonUnit" class="form-select" style="padding: 6px 10px; font-size: 0.8rem;" title="Convert every printed value, area, and volume to one unit">
+              <div class="form-group pdf-field-group pdf-common-unit-group">
+                <label class="form-label pdf-field-label" for="pdfCommonUnit">Output Unit</label>
+                <select id="pdfCommonUnit" class="form-select pdf-compact-input" title="Convert every printed value, area, and volume to one unit">
                   <option value="">Keep original</option>
                   <optgroup label="Metric">
                     <option value="mm">Millimeters (mm)</option>
@@ -679,9 +621,9 @@
             </div>
 
             <div class="pdf-checks-group">
-              <label class="form-label" style="margin-bottom: 2px; font-size: 0.74rem;">Include in PDF</label>
+              <label class="form-label pdf-field-label">Sections &amp; Columns</label>
               <div class="pdf-options-checks">
-                <label class="pdf-checkbox-chip" title="Include diagram sketch in print/PDF">
+                <label class="pdf-checkbox-chip" title="Include diagram sketch in PDF">
                   <input type="checkbox" id="pdfIncludeSketch" class="custom-checkbox-input">
                   <span>Diagram Sketch</span>
                 </label>
@@ -697,15 +639,11 @@
                   <input type="checkbox" id="pdfIncludeVolume" class="custom-checkbox-input">
                   <span>Volume</span>
                 </label>
-                <label class="pdf-checkbox-chip" title="Include item categories">
-                  <input type="checkbox" id="pdfIncludeCategories" class="custom-checkbox-input">
-                  <span>Categories</span>
-                </label>
                 <label class="pdf-checkbox-chip" title="Include item specification notes">
                   <input type="checkbox" id="pdfIncludeNotes" class="custom-checkbox-input">
                   <span>Notes</span>
                 </label>
-                <label class="pdf-checkbox-chip chip-verified" id="chipPdfOnlyVerified" title="Print and export only items marked as verified">
+                <label class="pdf-checkbox-chip chip-verified" id="chipPdfOnlyVerified" title="Export only items marked as verified">
                   <input type="checkbox" id="pdfOnlyVerified" class="custom-checkbox-input">
                   <span>Only Verified</span>
                   <span class="chip-badge" id="pdfVerifiedBadge">0</span>
@@ -716,7 +654,7 @@
             <!-- Contractor / Company Header Branding (Optional Collapsible) -->
             <details class="branding-config-box" id="brandingDetails">
               <summary class="branding-summary">
-                <div style="display: flex; align-items: center; gap: 6px;">
+                <div class="branding-summary-title">
                   <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
                     <path d="M9 22v-4h6v4"></path>
@@ -724,18 +662,18 @@
                     <path d="M8 10h.01"></path><path d="M16 10h.01"></path>
                     <path d="M8 14h.01"></path><path d="M16 14h.01"></path>
                   </svg>
-                  <span style="font-size: 0.74rem; font-weight: 700; color: var(--accent-primary); text-transform: uppercase;">Company Header</span>
-                  <span style="font-size: 0.68rem; color: var(--text-muted);">(Optional)</span>
+                  <span>Company Header</span>
+                  <span class="branding-optional-tag">Optional</span>
                 </div>
                 <span class="branding-arrow">▾</span>
               </summary>
               <div class="branding-body">
-                <div style="display: flex; gap: 8px;">
-                  <input type="text" id="pdfCompanyInput" class="form-input" placeholder="Company name" style="flex: 1.2; font-size: 0.80rem; padding: 6px 10px;">
-                  <input type="text" id="pdfContactInput" class="form-input" placeholder="Contact info" style="flex: 1; font-size: 0.80rem; padding: 6px 10px;">
+                <div class="branding-inputs-row">
+                  <input type="text" id="pdfCompanyInput" class="form-input pdf-compact-input" placeholder="Company name" style="flex: 1.2;">
+                  <input type="text" id="pdfContactInput" class="form-input pdf-compact-input" placeholder="Contact info" style="flex: 1;">
                 </div>
-                <div style="display: flex; gap: 8px; align-items: center; margin-top: 6px;">
-                  <label class="btn btn-secondary btn-sm" style="font-size: 0.72rem; padding: 6px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+                <div class="branding-logo-row">
+                  <label class="btn btn-secondary btn-sm branding-upload-btn">
                     <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                       <circle cx="8.5" cy="8.5" r="1.5"></circle>
@@ -744,9 +682,9 @@
                     Upload Logo
                     <input type="file" id="pdfLogoInput" accept="image/*" style="display: none;">
                   </label>
-                  <div id="pdfLogoPreviewContainer" style="display: none; align-items: center; gap: 6px;">
-                    <img id="pdfLogoPreview" style="max-height: 24px; max-width: 60px; object-fit: contain; border-radius: 4px; background: #fff; padding: 2px;" alt="Logo">
-                    <button type="button" id="btnClearLogo" style="background: none; border: none; color: var(--danger); font-size: 0.75rem; cursor: pointer; padding: 2px 4px;">Remove</button>
+                  <div id="pdfLogoPreviewContainer" class="branding-logo-preview-wrap" style="display: none;">
+                    <img id="pdfLogoPreview" class="branding-logo-thumb" alt="Logo">
+                    <button type="button" id="btnClearLogo" class="branding-clear-btn">Remove</button>
                   </div>
                 </div>
               </div>
@@ -756,8 +694,8 @@
           <!-- Live Sheet Preview Box Container -->
           <div class="pdf-preview-col">
             <div class="pdf-preview-header">
-              <span class="form-label" style="margin: 0; font-size: 0.76rem; font-weight: 700; text-transform: uppercase;">Preview</span>
-              <span class="preview-badge">1-Page Fit</span>
+              <span class="form-label pdf-field-label" style="margin: 0;">Document Preview</span>
+              <span class="preview-badge">A4 Single Page</span>
             </div>
             <div class="pdf-preview-box" id="pdfLivePreview">
               <!-- Dynamic live preview -->
@@ -768,19 +706,19 @@
 
       <div class="popup-footer pdf-modal-footer">
         <div class="pdf-footer-row pdf-footer-primary-row">
-          <!-- Print button triggers window.print() -->
-          <button type="button" class="btn btn-primary" id="btnExecutePrint">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="6 9 6 2 18 2 18 9"></polyline>
-              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-              <rect x="6" y="14" width="12" height="8"></rect>
+          <!-- Direct Download PDF Binary button -->
+          <button type="button" class="btn btn-primary" id="btnDownloadPdf" title="Download PDF file">
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
             </svg>
-            <span>Print Sheet</span>
+            <span>Download PDF</span>
           </button>
 
           <!-- Native Share Sheet button -->
           <button type="button" class="btn btn-secondary" id="btnShareSheet">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="18" cy="5" r="3"></circle>
               <circle cx="6" cy="12" r="3"></circle>
               <circle cx="18" cy="19" r="3"></circle>
@@ -792,19 +730,10 @@
         </div>
 
         <div class="pdf-footer-row pdf-footer-secondary-row">
-          <!-- Direct Download PDF Binary button -->
-          <button type="button" class="btn btn-secondary" id="btnDownloadPdf" title="Download PDF file">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            <span>PDF</span>
-          </button>
 
           <!-- CSV Export button -->
           <button type="button" class="btn btn-secondary" id="btnDownloadCsv" title="Export as CSV / Excel spreadsheet">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
               <polyline points="14 2 14 8 20 8"></polyline>
               <line x1="8" y1="13" x2="16" y2="13"></line>
@@ -815,7 +744,7 @@
 
           <!-- Copy Text button -->
           <button type="button" class="btn btn-secondary" id="btnCopyTextSummary" title="Copy formatted text summary">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
             </svg>
@@ -1204,9 +1133,6 @@
 
   <!-- Toast Notification Hub -->
   <div class="toast-container" id="toastContainer"></div>
-
-  <!-- PRINT PAGE CONTAINER (Exclusively displayed on @media print for 1-page PDF print) -->
-  <div id="print-page-layout"></div>
 
   <!-- Scripts -->
   <script src="js/cad-parser.js"></script>
