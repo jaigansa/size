@@ -1,25 +1,34 @@
 /**
  * SizeNotes - Touch & Mouse Sketch Pad Module
  * Optimized for mobile touch, dimension arrows, photo backdrop, text stamps,
- * and fast architectural/tailoring doodle.
+ * draggable vector shapes, and fast architectural/tailoring doodle.
  */
 class SketchPad {
   constructor(canvasId) {
     this.canvas = document.getElementById(canvasId);
     if (!this.canvas) return;
     this.ctx = this.canvas.getContext('2d');
-    
+
     this.isDrawing = false;
-    this.tool = 'pen'; // 'pen', 'line', 'arrow', 'rect', 'text', 'eraser'
+    this.tool = 'pen'; // 'pen', 'line', 'arrow', 'rect', 'text', 'move', 'eraser'
     this.color = '#0284c7';
     this.lineWidth = 3;
-    
+
+    this.shapes = [];
+    this.baseImage = null; // { img, x, y, w, h } for loaded photos or legacy flat data URLs
     this.history = [];
+
     this.startX = 0;
     this.startY = 0;
-    this.snapshot = null;
+    this.currentShape = null;
 
-    this.initCanvasSize();
+    this.draggedShape = null;
+    this.selectedShapeIndex = -1;
+    this.dragLastX = 0;
+    this.dragLastY = 0;
+    this.hasMovedShape = false;
+
+    this.initCanvasSize(true);
     this.bindEvents();
 
     // Re-adjust canvas seamlessly on tablet orientation change or window resize
@@ -28,23 +37,28 @@ class SketchPad {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         if (this.canvas && this.canvas.offsetParent !== null) {
-          const curData = this.toDataURL();
-          this.initCanvasSize();
-          if (curData) {
-            this.loadFromDataURL(curData);
-          }
+          this.initCanvasSize(false);
+          this.render();
         }
       }, 100);
     });
   }
 
-  initCanvasSize() {
+  getCssDimensions() {
+    const dpr = window.devicePixelRatio || 1;
+    return {
+      dpr,
+      cssWidth: this.canvas.width / dpr,
+      cssHeight: this.canvas.height / dpr
+    };
+  }
+
+  initCanvasSize(resetHistory = true) {
     const parent = this.canvas.parentElement;
     const rect = parent ? parent.getBoundingClientRect() : null;
     const dpr = window.devicePixelRatio || 1;
     const width = (rect && rect.width > 0) ? rect.width : (parent && parent.clientWidth > 0 ? parent.clientWidth : 320);
-    
-    // Responsive canvas height for mobile phone, tablet portrait, and tablet landscape
+
     let height = 240;
     if (window.innerWidth >= 1024) {
       height = window.innerHeight < 650 ? 260 : 400;
@@ -57,30 +71,34 @@ class SketchPad {
     this.canvas.style.width = '100%';
     this.canvas.style.height = height + 'px';
 
-    this.ctx.setTransform(1, 0, 0, 1, 0, 0); // Reset transform before scaling
+    this.ctx.setTransform(1, 0, 0, 1, 0, 0);
     this.ctx.scale(dpr, dpr);
-    this.clearBackground();
-    this.history = [];
-    this.saveState();
+
+    if (resetHistory) {
+      this.shapes = [];
+      this.baseImage = null;
+      this.history = [];
+      this.render(false);
+      this.saveState();
+    } else {
+      this.render();
+    }
   }
 
   clearBackground() {
-    const dpr = window.devicePixelRatio || 1;
-    const cssWidth = this.canvas.width / dpr;
-    const cssHeight = this.canvas.height / dpr;
+    const { cssWidth, cssHeight } = this.getCssDimensions();
 
     this.ctx.save();
     this.ctx.fillStyle = '#ffffff';
     this.ctx.fillRect(0, 0, cssWidth, cssHeight);
-    // Draw subtle grid dots for measurement guidance
     this.drawGrid(cssWidth, cssHeight);
     this.ctx.restore();
   }
 
   drawGrid(cssWidth, cssHeight) {
     const spacing = 20;
-    const width = cssWidth || (this.canvas.width / (window.devicePixelRatio || 1));
-    const height = cssHeight || (this.canvas.height / (window.devicePixelRatio || 1));
+    const width = cssWidth || this.getCssDimensions().cssWidth;
+    const height = cssHeight || this.getCssDimensions().cssHeight;
     this.ctx.fillStyle = '#e2e8f0';
     for (let x = spacing; x < width; x += spacing) {
       for (let y = spacing; y < height; y += spacing) {
@@ -89,28 +107,37 @@ class SketchPad {
     }
   }
 
+  cloneShapes(shapes) {
+    return shapes.map(s => (s.points ? { ...s, points: s.points.map(p => ({ ...p })) } : { ...s }));
+  }
+
   saveState() {
-    try {
-      this.history.push(this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height));
-      if (this.history.length > 25) {
-        this.history.shift();
-      }
-    } catch (e) {
-      console.warn('Canvas state save failed:', e);
+    this.history.push({
+      baseImage: this.baseImage ? { ...this.baseImage } : null,
+      shapes: this.cloneShapes(this.shapes)
+    });
+    if (this.history.length > 30) {
+      this.history.shift();
     }
   }
 
   undo() {
     if (this.history.length > 1) {
-      this.history.pop(); // remove current
-      const prevState = this.history[this.history.length - 1];
-      this.ctx.putImageData(prevState, 0, 0);
+      this.history.pop();
+      const prev = this.history[this.history.length - 1];
+      this.baseImage = prev.baseImage ? { ...prev.baseImage } : null;
+      this.shapes = this.cloneShapes(prev.shapes);
+      this.selectedShapeIndex = -1;
+      this.render();
     }
   }
 
   clear() {
-    this.clearBackground();
+    this.shapes = [];
+    this.baseImage = null;
+    this.selectedShapeIndex = -1;
     this.history = [];
+    this.render(false);
     this.saveState();
   }
 
@@ -130,75 +157,282 @@ class SketchPad {
     };
   }
 
+  distanceToSegment(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  getTextBounds(shape) {
+    const { cssWidth, cssHeight } = this.getCssDimensions();
+    this.ctx.save();
+    this.ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    const textWidth = this.ctx.measureText(shape.text).width;
+    this.ctx.restore();
+    const boxWidth = textWidth + 16;
+    const boxHeight = 22;
+    const startX = Math.max(4, Math.min(shape.x - boxWidth / 2, cssWidth - boxWidth - 4));
+    const startY = Math.max(4, Math.min(shape.y - boxHeight / 2, cssHeight - boxHeight - 4));
+    return { x: startX, y: startY, w: boxWidth, h: boxHeight };
+  }
+
+  hitTest(x, y) {
+    const threshold = 12;
+    for (let i = this.shapes.length - 1; i >= 0; i--) {
+      const s = this.shapes[i];
+      if (s.type === 'eraser') continue;
+
+      if (s.type === 'line' || s.type === 'arrow') {
+        if (this.distanceToSegment(x, y, s.x1, s.y1, s.x2, s.y2) <= threshold) return i;
+      } else if (s.type === 'rect') {
+        const minX = Math.min(s.x1, s.x2);
+        const maxX = Math.max(s.x1, s.x2);
+        const minY = Math.min(s.y1, s.y2);
+        const maxY = Math.max(s.y1, s.y2);
+        const onLeft = this.distanceToSegment(x, y, minX, minY, minX, maxY) <= threshold;
+        const onRight = this.distanceToSegment(x, y, maxX, minY, maxX, maxY) <= threshold;
+        const onTop = this.distanceToSegment(x, y, minX, minY, maxX, minY) <= threshold;
+        const onBottom = this.distanceToSegment(x, y, minX, maxY, maxX, maxY) <= threshold;
+        const inside = x >= minX && x <= maxX && y >= minY && y <= maxY;
+        if (onLeft || onRight || onTop || onBottom || inside) return i;
+      } else if (s.type === 'text') {
+        const b = this.getTextBounds(s);
+        if (x >= b.x - 6 && x <= b.x + b.w + 6 && y >= b.y - 6 && y <= b.y + b.h + 6) return i;
+      } else if (s.type === 'pen' && s.points && s.points.length > 0) {
+        if (s.points.length === 1) {
+          if (Math.hypot(x - s.points[0].x, y - s.points[0].y) <= threshold) return i;
+        } else {
+          for (let j = 1; j < s.points.length; j++) {
+            if (this.distanceToSegment(x, y, s.points[j - 1].x, s.points[j - 1].y, s.points[j].x, s.points[j].y) <= threshold) {
+              return i;
+            }
+          }
+        }
+      }
+    }
+    return -1;
+  }
+
+  translateShape(shape, dx, dy) {
+    if (shape.type === 'line' || shape.type === 'arrow' || shape.type === 'rect') {
+      shape.x1 += dx;
+      shape.y1 += dy;
+      shape.x2 += dx;
+      shape.y2 += dy;
+    } else if (shape.type === 'text') {
+      shape.x += dx;
+      shape.y += dy;
+    } else if (shape.type === 'pen' && shape.points) {
+      shape.points.forEach(p => {
+        p.x += dx;
+        p.y += dy;
+      });
+    }
+  }
+
+  drawShape(s) {
+    this.ctx.save();
+    this.ctx.strokeStyle = s.type === 'eraser' ? '#ffffff' : s.color;
+    this.ctx.fillStyle = s.color;
+    this.ctx.lineWidth = s.type === 'eraser' ? s.lineWidth * 4 : s.lineWidth;
+    this.ctx.lineCap = 'round';
+    this.ctx.lineJoin = 'round';
+
+    if (s.type === 'pen' || s.type === 'eraser') {
+      if (s.points && s.points.length > 0) {
+        this.ctx.beginPath();
+        this.ctx.moveTo(s.points[0].x, s.points[0].y);
+        for (let i = 1; i < s.points.length; i++) {
+          this.ctx.lineTo(s.points[i].x, s.points[i].y);
+        }
+        if (s.points.length === 1) {
+          this.ctx.lineTo(s.points[0].x + 0.01, s.points[0].y);
+        }
+        this.ctx.stroke();
+      }
+    } else if (s.type === 'line') {
+      this.ctx.beginPath();
+      this.ctx.moveTo(s.x1, s.y1);
+      this.ctx.lineTo(s.x2, s.y2);
+      this.ctx.stroke();
+    } else if (s.type === 'arrow') {
+      this.drawArrow(s.x1, s.y1, s.x2, s.y2);
+    } else if (s.type === 'rect') {
+      this.ctx.strokeRect(s.x1, s.y1, s.x2 - s.x1, s.y2 - s.y1);
+    } else if (s.type === 'text') {
+      this.drawTextBadge(s.text, s.x, s.y, s.color);
+    }
+    this.ctx.restore();
+  }
+
+  drawSelectionOutline(s) {
+    let minX, minY, maxX, maxY;
+    if (s.type === 'line' || s.type === 'arrow' || s.type === 'rect') {
+      minX = Math.min(s.x1, s.x2);
+      maxX = Math.max(s.x1, s.x2);
+      minY = Math.min(s.y1, s.y2);
+      maxY = Math.max(s.y1, s.y2);
+    } else if (s.type === 'text') {
+      const b = this.getTextBounds(s);
+      minX = b.x;
+      minY = b.y;
+      maxX = b.x + b.w;
+      maxY = b.y + b.h;
+    } else if (s.type === 'pen' && s.points && s.points.length > 0) {
+      minX = Math.min(...s.points.map(p => p.x));
+      maxX = Math.max(...s.points.map(p => p.x));
+      minY = Math.min(...s.points.map(p => p.y));
+      maxY = Math.max(...s.points.map(p => p.y));
+    } else {
+      return;
+    }
+
+    const pad = 6;
+    this.ctx.save();
+    this.ctx.strokeStyle = '#0284c7';
+    this.ctx.lineWidth = 1.5;
+    this.ctx.setLineDash([4, 3]);
+    this.ctx.strokeRect(minX - pad, minY - pad, (maxX - minX) + pad * 2, (maxY - minY) + pad * 2);
+    this.ctx.restore();
+  }
+
+  render(showSelection = true) {
+    this.clearBackground();
+    if (this.baseImage && this.baseImage.img) {
+      const bi = this.baseImage;
+      this.ctx.drawImage(bi.img, 0, 0, bi.img.width, bi.img.height, bi.x, bi.y, bi.w, bi.h);
+    }
+    this.shapes.forEach(s => this.drawShape(s));
+    if (this.currentShape) {
+      this.drawShape(this.currentShape);
+    }
+    if (showSelection && this.selectedShapeIndex >= 0 && this.shapes[this.selectedShapeIndex]) {
+      this.drawSelectionOutline(this.shapes[this.selectedShapeIndex]);
+    }
+  }
+
   bindEvents() {
     const start = (e) => {
       e.preventDefault();
       const pos = this.getPointerPos(e);
 
-      if (this.tool === 'text') {
-        // Text Stamp tool: prompt user for dimension label / text
-        const label = window.prompt('Enter measurement note or dimension label (e.g. "140 cm", "Clearance"):');
-        if (label && label.trim()) {
-          this.drawTextBadge(label.trim(), pos.x, pos.y);
+      if (this.tool === 'move') {
+        const hitIdx = this.hitTest(pos.x, pos.y);
+        if (hitIdx >= 0) {
+          this.selectedShapeIndex = hitIdx;
+          this.draggedShape = this.shapes[hitIdx];
+          this.dragLastX = pos.x;
+          this.dragLastY = pos.y;
+          this.hasMovedShape = false;
+          this.canvas.style.cursor = 'grabbing';
+          this.render(true);
+        } else {
+          this.selectedShapeIndex = -1;
+          this.draggedShape = null;
+          this.render(false);
         }
         return;
       }
 
+      if (this.tool === 'text') {
+        const label = window.prompt('Enter measurement note or dimension label (e.g. "140 cm", "Clearance"):');
+        if (label && label.trim()) {
+          this.shapes.push({
+            type: 'text',
+            text: label.trim(),
+            x: pos.x,
+            y: pos.y,
+            color: this.color
+          });
+          this.render(false);
+          this.saveState();
+        }
+        return;
+      }
+
+      this.selectedShapeIndex = -1;
       this.isDrawing = true;
       this.startX = pos.x;
       this.startY = pos.y;
-      
-      this.snapshot = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
 
       if (this.tool === 'pen' || this.tool === 'eraser') {
-        this.ctx.beginPath();
-        this.ctx.moveTo(pos.x, pos.y);
+        this.currentShape = {
+          type: this.tool,
+          points: [{ x: pos.x, y: pos.y }],
+          color: this.color,
+          lineWidth: this.lineWidth
+        };
+      } else {
+        this.currentShape = {
+          type: this.tool,
+          x1: pos.x,
+          y1: pos.y,
+          x2: pos.x,
+          y2: pos.y,
+          color: this.color,
+          lineWidth: this.lineWidth
+        };
       }
+      this.render(false);
     };
 
     const move = (e) => {
-      if (!this.isDrawing) return;
+      if (this.tool === 'move') {
+        if (!this.draggedShape) return;
+        e.preventDefault();
+        const pos = this.getPointerPos(e);
+        const dx = pos.x - this.dragLastX;
+        const dy = pos.y - this.dragLastY;
+        if (dx !== 0 || dy !== 0) {
+          this.translateShape(this.draggedShape, dx, dy);
+          this.dragLastX = pos.x;
+          this.dragLastY = pos.y;
+          this.hasMovedShape = true;
+          this.render(true);
+        }
+        return;
+      }
+
+      if (!this.isDrawing || !this.currentShape) return;
       e.preventDefault();
       const pos = this.getPointerPos(e);
 
-      if (this.tool === 'pen') {
-        this.ctx.strokeStyle = this.color;
-        this.ctx.lineWidth = this.lineWidth;
-        this.ctx.lineCap = 'round';
-        this.ctx.lineJoin = 'round';
-        this.ctx.lineTo(pos.x, pos.y);
-        this.ctx.stroke();
-      } else if (this.tool === 'eraser') {
-        this.ctx.strokeStyle = '#ffffff';
-        this.ctx.lineWidth = this.lineWidth * 4;
-        this.ctx.lineCap = 'round';
-        this.ctx.lineTo(pos.x, pos.y);
-        this.ctx.stroke();
+      if (this.currentShape.type === 'pen' || this.currentShape.type === 'eraser') {
+        this.currentShape.points.push({ x: pos.x, y: pos.y });
       } else {
-        // Shapes with preview
-        this.ctx.putImageData(this.snapshot, 0, 0);
-        this.ctx.strokeStyle = this.color;
-        this.ctx.fillStyle = this.color;
-        this.ctx.lineWidth = this.lineWidth;
-        this.ctx.lineCap = 'round';
-
-        if (this.tool === 'line') {
-          this.ctx.beginPath();
-          this.ctx.moveTo(this.startX, this.startY);
-          this.ctx.lineTo(pos.x, pos.y);
-          this.ctx.stroke();
-        } else if (this.tool === 'arrow') {
-          this.drawArrow(this.startX, this.startY, pos.x, pos.y);
-        } else if (this.tool === 'rect') {
-          this.ctx.strokeRect(this.startX, this.startY, pos.x - this.startX, pos.y - this.startY);
-        }
+        this.currentShape.x2 = pos.x;
+        this.currentShape.y2 = pos.y;
       }
+      this.render(false);
     };
 
     const end = (e) => {
+      if (this.tool === 'move') {
+        if (this.draggedShape) {
+          e.preventDefault();
+          if (this.hasMovedShape) {
+            this.saveState();
+          }
+          this.draggedShape = null;
+          this.selectedShapeIndex = -1;
+          this.hasMovedShape = false;
+          this.canvas.style.cursor = 'grab';
+          this.render(false);
+        }
+        return;
+      }
+
       if (!this.isDrawing) return;
       e.preventDefault();
       this.isDrawing = false;
+      if (this.currentShape) {
+        this.shapes.push(this.currentShape);
+        this.currentShape = null;
+      }
+      this.render(false);
       this.saveState();
     };
 
@@ -216,14 +450,12 @@ class SketchPad {
     const dx = toX - fromX;
     const dy = toY - fromY;
     const angle = Math.atan2(dy, dx);
-    
-    // Line
+
     this.ctx.beginPath();
     this.ctx.moveTo(fromX, fromY);
     this.ctx.lineTo(toX, toY);
     this.ctx.stroke();
 
-    // Arrowhead at destination
     this.ctx.beginPath();
     this.ctx.moveTo(toX, toY);
     this.ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
@@ -231,7 +463,6 @@ class SketchPad {
     this.ctx.closePath();
     this.ctx.fill();
 
-    // Arrowhead at start (dimension style: <--->)
     this.ctx.beginPath();
     this.ctx.moveTo(fromX, fromY);
     this.ctx.lineTo(fromX + headlen * Math.cos(angle - Math.PI / 6), fromY + headlen * Math.sin(angle - Math.PI / 6));
@@ -240,10 +471,8 @@ class SketchPad {
     this.ctx.fill();
   }
 
-  drawTextBadge(text, x, y) {
-    const dpr = window.devicePixelRatio || 1;
-    const cssWidth = this.canvas.width / dpr;
-    const cssHeight = this.canvas.height / dpr;
+  drawTextBadge(text, x, y, color = this.color) {
+    const { cssWidth, cssHeight } = this.getCssDimensions();
 
     this.ctx.save();
     this.ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -256,27 +485,22 @@ class SketchPad {
     const startX = Math.max(4, Math.min(x - boxWidth / 2, cssWidth - boxWidth - 4));
     const startY = Math.max(4, Math.min(y - boxHeight / 2, cssHeight - boxHeight - 4));
 
-    // Badge pill shadow & background
     this.ctx.fillStyle = '#ffffff';
     this.ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
     this.ctx.shadowBlur = 4;
     this.ctx.shadowOffsetY = 1;
     this.roundRect(startX, startY, boxWidth, boxHeight, 4, true, false);
 
-    // Border with active drawing color
     this.ctx.shadowColor = 'transparent';
     this.ctx.lineWidth = 1.5;
-    this.ctx.strokeStyle = this.color;
+    this.ctx.strokeStyle = color;
     this.roundRect(startX, startY, boxWidth, boxHeight, 4, false, true);
 
-    // Text in active drawing color
-    this.ctx.fillStyle = this.color;
+    this.ctx.fillStyle = color;
     this.ctx.textAlign = 'center';
     this.ctx.textBaseline = 'middle';
     this.ctx.fillText(text, startX + boxWidth / 2, startY + boxHeight / 2);
     this.ctx.restore();
-
-    this.saveState();
   }
 
   roundRect(x, y, w, h, r, fill, stroke) {
@@ -299,11 +523,8 @@ class SketchPad {
     reader.onload = (e) => {
       const img = new Image();
       img.onload = () => {
-        const dpr = window.devicePixelRatio || 1;
-        const cssWidth = this.canvas.width / dpr;
-        const cssHeight = this.canvas.height / dpr;
+        const { cssWidth, cssHeight } = this.getCssDimensions();
 
-        // Contain photo preserving aspect ratio
         const hRatio = cssWidth / img.width;
         const vRatio = cssHeight / img.height;
         const ratio = Math.min(hRatio, vRatio);
@@ -312,8 +533,8 @@ class SketchPad {
         const shiftX = (cssWidth - drawWidth) / 2;
         const shiftY = (cssHeight - drawHeight) / 2;
 
-        this.clearBackground();
-        this.ctx.drawImage(img, 0, 0, img.width, img.height, shiftX, shiftY, drawWidth, drawHeight);
+        this.baseImage = { img, x: shiftX, y: shiftY, w: drawWidth, h: drawHeight };
+        this.render(false);
         this.saveState();
         if (callback) callback();
       };
@@ -323,6 +544,7 @@ class SketchPad {
   }
 
   toDataURL() {
+    this.render(false);
     return this.canvas.toDataURL('image/png');
   }
 
@@ -334,12 +556,12 @@ class SketchPad {
     }
     const img = new Image();
     img.onload = () => {
-      this.clearBackground();
-      const dpr = window.devicePixelRatio || 1;
-      const cssWidth = this.canvas.width / dpr;
-      const cssHeight = this.canvas.height / dpr;
-      this.ctx.drawImage(img, 0, 0, cssWidth, cssHeight);
+      const { cssWidth, cssHeight } = this.getCssDimensions();
+      this.shapes = [];
+      this.selectedShapeIndex = -1;
+      this.baseImage = { img, x: 0, y: 0, w: cssWidth, h: cssHeight };
       this.history = [];
+      this.render(false);
       this.saveState();
       if (callback) callback();
     };

@@ -181,6 +181,7 @@
     toolArrow: document.getElementById('toolArrow'),
     toolRect: document.getElementById('toolRect'),
     toolText: document.getElementById('toolText'),
+    toolMove: document.getElementById('toolMove'),
     toolEraser: document.getElementById('toolEraser'),
     btnSketchPhoto: document.getElementById('btnSketchPhoto'),
     sketchPhotoInput: document.getElementById('sketchPhotoInput'),
@@ -1789,6 +1790,7 @@
       { btn: el.toolArrow, name: 'arrow' },
       { btn: el.toolRect, name: 'rect' },
       { btn: el.toolText, name: 'text' },
+      { btn: el.toolMove, name: 'move' },
       { btn: el.toolEraser, name: 'eraser' }
     ];
 
@@ -1798,6 +1800,9 @@
         tools.forEach(o => o.btn && o.btn.classList.remove('active'));
         t.btn.classList.add('active');
         sketchPad.tool = t.name;
+        if (sketchPad.canvas) {
+          sketchPad.canvas.style.cursor = t.name === 'move' ? 'grab' : 'crosshair';
+        }
       });
     });
 
