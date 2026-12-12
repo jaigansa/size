@@ -503,7 +503,7 @@ const PDFGenerator = {
                 <tr>
                   <th style="width: 26px; text-align: center;">#</th>
                   <th>Item / Dimension</th>
-                  <th style="width: ${(incArea || incVolume) ? '135px' : '150px'}; text-align: right;">Value</th>
+                  <th style="width: ${(incArea || incVolume) ? '135px' : '150px'}; text-align: right;">Size</th>
                   ${incArea ? `<th style="width: 68px; text-align: right;">Area</th>` : ''}
                   ${incVolume ? `<th style="width: 68px; text-align: right;">Volume</th>` : ''}
                   ${incNotes ? `<th>Notes / Specs</th>` : ''}
@@ -718,7 +718,7 @@ const PDFGenerator = {
     const thTextY = tableY - (isCompact ? 11 : 12.5);
     lines.push(`BT /F2 7.5 Tf ${margin + 8} ${thTextY} Td (#) Tj ET`);
     lines.push(`BT /F2 7.5 Tf ${colX.label} ${thTextY} Td (ITEM / DIMENSION) Tj ET`);
-    drawRightText(colX.valRight, thTextY, '/F2', 7.5, 'VALUE', true);
+    drawRightText(colX.valRight, thTextY, '/F2', 7.5, 'SIZE', true);
     if (incArea) {
       drawRightText(colX.areaRight, thTextY, '/F2', 7.5, 'AREA', true);
     }
@@ -931,7 +931,7 @@ const PDFGenerator = {
 
   downloadPDF(project, items, options = {}) {
     const blob = this.generatePDFBinary(project, items, options);
-    const fileName = `${(project.title || 'measurements').toLowerCase().replace(/[^a-z0-9]/g, '-')}-notes.pdf`;
+    const fileName = `${(project.title || 'measurements').toLowerCase().replace(/[^a-z0-9]/g, '-')}-size.pdf`;
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
