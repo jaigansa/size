@@ -338,7 +338,7 @@ class SketchPad {
       }
 
       if (this.tool === 'text') {
-        const label = window.prompt('Enter measurement note or dimension label (e.g. "140 cm", "Clearance"):');
+        const label = window.prompt('Label (e.g. 140 cm):');
         if (label && label.trim()) {
           this.shapes.push({
             type: 'text',

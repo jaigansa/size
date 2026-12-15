@@ -20,7 +20,7 @@
   const DEFAULT_PROJECTS = [
     {
       id: 'proj_default_01',
-      title: 'New Measurement Sheet',
+      title: 'New Sheet',
       updatedAt: new Date().toISOString(),
       sketchData: null,
       items: []
@@ -286,7 +286,7 @@
             if (p.id === 'proj_room_01' || p.id === 'proj_suit_02') {
               if (p.items && p.items.length > 0 && p.items.some(i => i.id === 'm1' || i.id === 't1')) {
                 p.items = [];
-                p.title = 'New Measurement Sheet';
+                p.title = 'New Sheet';
                 modified = true;
               }
             }
@@ -461,7 +461,7 @@
     }
 
     if (showToastMsg) {
-      showToast(`✓ Color theme: ${displayName}`);
+      showToast(`✓ Theme: ${displayName}`);
     }
   }
 
@@ -643,7 +643,7 @@
   function renderHeaderAndStats() {
     if (!currentProject) return;
 
-    const sheetTitle = currentProject.title || 'New Measurement Sheet';
+    const sheetTitle = currentProject.title || 'New Sheet';
     if (el.headerSheetTitle) {
       el.headerSheetTitle.textContent = sheetTitle;
     }
@@ -663,7 +663,7 @@
       el.headerSketchDot.style.display = hasSketch ? 'block' : 'none';
     }
     if (el.navSketchDesc) {
-      el.navSketchDesc.textContent = hasSketch ? 'Diagram saved with sheet' : 'Draw or annotate photo';
+      el.navSketchDesc.textContent = hasSketch ? 'Saved' : 'Draw or photo';
     }
 
     // Calculate Summary Stats
@@ -1206,8 +1206,8 @@
     if (filtered.length === 0) {
       el.emptyState.style.display = 'none';
       const filterDesc = searchQuery
-        ? `search query "${escapeHtml(searchQuery)}"`
-        : 'the Verified filter';
+        ? `No matches for "${escapeHtml(searchQuery)}"`
+        : 'No verified items yet';
       el.measurementList.innerHTML = `
         <div class="empty-filter-state">
           <div class="empty-filter-icon">
@@ -1216,10 +1216,10 @@
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
           </div>
-          <div class="empty-filter-title">No matching measurements</div>
-          <div class="empty-filter-desc">No measurements match ${filterDesc}</div>
+          <div class="empty-filter-title">No matches</div>
+          <div class="empty-filter-desc">${filterDesc}</div>
           <button type="button" class="btn btn-secondary btn-sm" id="btnResetFilter" style="margin-top: 8px; cursor: pointer;">
-            Clear Filter
+            Reset
           </button>
         </div>
       `;
@@ -1465,7 +1465,7 @@
         el.verifiedStatusPill.textContent = '✓ Verified';
         el.verifiedStatusPill.classList.add('is-verified');
       } else {
-        el.verifiedStatusPill.textContent = 'Unverified';
+        el.verifiedStatusPill.textContent = 'Pending';
         el.verifiedStatusPill.classList.remove('is-verified');
       }
     }
@@ -1474,9 +1474,9 @@
   function openAddMeasurementModal() {
     activeEditingItemId = null;
     if (el.measurementModalTitleText) {
-      el.measurementModalTitleText.textContent = 'Add Measurement';
+      el.measurementModalTitleText.textContent = 'Add';
     } else if (el.measurementModalTitle) {
-      el.measurementModalTitle.querySelector('span:last-child').textContent = 'Add Measurement';
+      el.measurementModalTitle.querySelector('span:last-child').textContent = 'Add';
     }
     el.btnDeleteMeasurement.style.display = 'none';
     el.btnSaveAndNext.style.display = 'inline-flex';
@@ -1624,7 +1624,7 @@
     let h = el.inputDimH ? el.inputDimH.value.trim() : '';
 
     if (!l && !w && !h) {
-      showToast('⚠️ Please enter a dimension value');
+      showToast('⚠️ Enter a size');
       return;
     }
 
@@ -1685,13 +1685,13 @@
     const verified = el.checkVerified ? el.checkVerified.checked : false;
 
     if (!label) {
-      showToast('⚠️ Please enter a dimension or item label');
+      showToast('⚠️ Enter a name');
       el.inputItemLabel.focus();
       return;
     }
 
     if (!value) {
-      showToast('⚠️ Please enter a measurement value');
+      showToast('⚠️ Enter a value');
       return;
     }
 
@@ -1708,7 +1708,7 @@
         item.unit = unit;
         item.notes = notes;
         item.verified = verified;
-        showToast('✓ Measurement updated');
+        showToast('✓ Updated');
       }
       currentProject.updatedAt = new Date().toISOString();
       saveData();
@@ -1729,7 +1729,7 @@
       currentProject.updatedAt = new Date().toISOString();
       saveData();
       renderAll();
-      showToast('✓ Measurement added');
+      showToast('✓ Added');
 
       if (andNext) {
         el.inputItemLabel.value = '';
@@ -1769,7 +1769,7 @@
     renderAll();
     closePopup(el.popupMeasurement);
 
-    showToast('Measurement deleted', 4500, {
+    showToast('Deleted', 4500, {
       actionText: 'Undo',
       onAction: restoreDeletedItem
     });
@@ -1782,7 +1782,7 @@
     currentProject.updatedAt = new Date().toISOString();
     saveData();
     renderAll();
-    showToast('✓ Measurement restored');
+    showToast('✓ Restored');
     lastDeletedItem = null;
   }
 
@@ -1806,7 +1806,7 @@
     if (projects.length === 0) {
       el.projectListContainer.innerHTML = `
         <div style="text-align: center; padding: 24px 12px; color: var(--text-muted); font-size: 0.82rem;">
-          No sheets yet. Create your first sheet above!
+          No sheets yet
         </div>
       `;
       return;
@@ -1825,8 +1825,8 @@
         card.innerHTML = `
           <div class="project-card-edit-mode">
             <div class="edit-sheet-header-label">
-              <span style="font-size: 0.74rem; font-weight: 700; color: var(--accent-primary); text-transform: uppercase; letter-spacing: 0.05em;">Rename Sheet</span>
-              <span style="font-size: 0.7rem; color: var(--text-muted);">Press Enter to save</span>
+              <span style="font-size: 0.74rem; font-weight: 700; color: var(--accent-primary); text-transform: uppercase; letter-spacing: 0.05em;">Rename</span>
+              <span style="font-size: 0.7rem; color: var(--text-muted);">Enter to save</span>
             </div>
             <div class="project-rename-input-row">
               <input type="text" class="form-input project-rename-input" id="inputRename_${proj.id}" value="${escapeHtml(proj.title)}" autocomplete="off" spellcheck="false">
@@ -1936,7 +1936,7 @@
   function saveProjectRename(projectId, newName) {
     const trimmed = (newName || '').trim();
     if (!trimmed) {
-      showToast('⚠️ Sheet name cannot be empty');
+      showToast('⚠️ Enter a sheet name');
       return;
     }
     const target = projects.find(p => p.id === projectId);
@@ -1952,7 +1952,7 @@
     saveData();
     renderProjectList();
     renderHeaderAndStats();
-    showToast(`✓ Renamed sheet: ${trimmed}`);
+    showToast(`✓ Renamed: ${trimmed}`);
   }
 
   function switchActiveProject(projectId) {
@@ -1963,14 +1963,14 @@
       saveData();
       renderAll();
       closePopup(el.popupProjects);
-      showToast(`Switched to: ${currentProject.title}`);
+      showToast(`Opened: ${currentProject.title}`);
     }
   }
 
   function createNewProject(title) {
     const newProj = {
       id: 'proj_' + Date.now().toString(36),
-      title: title || 'New Measurement Sheet',
+      title: title || 'New Sheet',
       updatedAt: new Date().toISOString(),
       sketchData: null,
       items: []
@@ -1980,7 +1980,7 @@
     resetSearchFilters();
     saveData();
     renderAll();
-    showToast(`✓ Created sheet: ${newProj.title}`);
+    showToast(`✓ Created: ${newProj.title}`);
   }
 
   function duplicateProject(projectId) {
@@ -1995,16 +1995,16 @@
     projects.unshift(copy);
     saveData();
     renderProjectList();
-    showToast(`Duplicated sheet: ${copy.title}`);
+    showToast('✓ Duplicated');
   }
 
   function deleteProject(projectId) {
     if (projects.length <= 1) {
-      showToast('⚠️ Cannot delete the only project sheet');
+      showToast('⚠️ Keep at least one sheet');
       return;
     }
     const proj = projects.find(p => p.id === projectId);
-    if (!confirm(`Delete project "${proj ? proj.title : 'sheet'}"? This cannot be undone.`)) {
+    if (!confirm(`Delete "${proj ? proj.title : 'sheet'}"?`)) {
       return;
     }
 
@@ -2015,7 +2015,7 @@
     saveData();
     renderAll();
     renderProjectList();
-    showToast('Project deleted');
+    showToast('Sheet deleted');
   }
 
   // ==========================================================================
@@ -2055,7 +2055,7 @@
         const file = e.target.files && e.target.files[0];
         if (file) {
           sketchPad.loadPhoto(file, () => {
-            showToast('✓ Photo loaded into canvas');
+            showToast('✓ Photo loaded');
           });
         }
         e.target.value = '';
@@ -2074,7 +2074,7 @@
     // Undo / Clear
     el.toolUndo.addEventListener('click', () => sketchPad.undo());
     el.toolClear.addEventListener('click', () => {
-      if (confirm('Clear entire sketch?')) {
+      if (confirm('Clear sketch?')) {
         sketchPad.clear();
       }
     });
@@ -2087,7 +2087,7 @@
       saveData();
       renderAll();
       closePopup(el.popupSketch);
-      showToast('✓ Diagram saved to sheet');
+      showToast('✓ Sketch saved');
     });
 
     // Remove Sketch
@@ -2099,7 +2099,7 @@
       renderAll();
       sketchPad.clear();
       closePopup(el.popupSketch);
-      showToast('Diagram removed');
+      showToast('Sketch removed');
     });
   }
 
@@ -2113,10 +2113,10 @@
       sketchPad.initCanvasSize();
       if (hasSketch) {
         sketchPad.loadFromDataURL(currentProject.sketchData);
-        el.sketchStatusLabel.textContent = 'Diagram saved with sheet';
+        el.sketchStatusLabel.textContent = 'Saved';
       } else {
         sketchPad.clear();
-        el.sketchStatusLabel.textContent = 'No sketch saved';
+        el.sketchStatusLabel.textContent = 'Empty';
       }
     }, 120);
   }
@@ -2169,7 +2169,7 @@
   function openPdfModal() {
     if (!currentProject) return;
     const projTitle = (currentProject.title || '').trim();
-    el.pdfTitleInput.value = (projTitle && projTitle !== 'New Measurement Sheet') ? projTitle.toUpperCase() : 'SIZE SHEET';
+    el.pdfTitleInput.value = (projTitle && projTitle !== 'New Measurement Sheet' && projTitle !== 'New Sheet') ? projTitle.toUpperCase() : 'SIZE SHEET';
     if (el.brandingDetails) {
       el.brandingDetails.open = !!(companyBranding.name || companyBranding.contact || companyBranding.logo);
     }
@@ -2292,7 +2292,7 @@
     const options = getPdfExportOptions();
     const items = currentProject.items || [];
     window.PDFGenerator.downloadPDF(currentProject, items, options);
-    showToast('✓ PDF download started');
+    showToast('✓ PDF downloaded');
   }
 
   function downloadCsvFile() {
@@ -2488,7 +2488,7 @@
     if (!file) return;
 
     if (!currentProject) {
-      showToast('⚠️ No active sheet selected');
+      showToast('⚠️ No active sheet');
       e.target.value = '';
       return;
     }
@@ -2500,7 +2500,7 @@
         const parsedItems = window.PDFGenerator.parseCSV(csvContent);
 
         if (!parsedItems || parsedItems.length === 0) {
-          showToast('⚠️ No valid measurement rows found in CSV');
+          showToast('⚠️ No valid CSV rows');
           e.target.value = '';
           return;
         }
@@ -2511,7 +2511,7 @@
 
         const append = !el.checkAppendTemplate || el.checkAppendTemplate.checked;
         if (!append && currentProject.items.length > 0) {
-          if (!confirm('Replace existing measurements with imported CSV items?')) {
+          if (!confirm('Replace current items with CSV?')) {
             e.target.value = '';
             return;
           }
@@ -2533,7 +2533,7 @@
         currentProject.updatedAt = new Date().toISOString();
         saveData();
         renderAll();
-        showToast(`✓ Imported ${parsedItems.length} items from CSV`);
+        showToast(`✓ Imported ${parsedItems.length} items`);
 
         // Close templates popup if open
         if (el.popupTemplates && el.popupTemplates.classList.contains('active')) {
@@ -2546,14 +2546,14 @@
         }
       } catch (err) {
         console.error('CSV import error:', err);
-        showToast('⚠️ Error parsing CSV file');
+        showToast('⚠️ Invalid CSV file');
       } finally {
         e.target.value = '';
       }
     };
 
     reader.onerror = () => {
-      showToast('⚠️ Failed to read CSV file');
+      showToast('⚠️ Could not read CSV');
       e.target.value = '';
     };
 
@@ -2588,7 +2588,7 @@
 
     const append = el.checkAppendTemplate.checked;
     if (!append) {
-      if (currentProject.items.length > 0 && !confirm('Replace existing measurements with this template?')) {
+      if (currentProject.items.length > 0 && !confirm('Replace existing items?')) {
         return;
       }
       currentProject.items = [];
@@ -2609,14 +2609,14 @@
     saveData();
     renderAll();
     closePopup(el.popupTemplates);
-    showToast(`✓ Loaded template: ${tmpl.title}`);
+    showToast(`✓ Applied: ${tmpl.title}`);
   }
 
   function applyCustomTemplate(tmpl) {
     if (!tmpl || !currentProject) return;
     const append = el.checkAppendTemplate.checked;
     if (!append) {
-      if (currentProject.items.length > 0 && !confirm(`Replace existing measurements with template "${tmpl.title}"?`)) {
+      if (currentProject.items.length > 0 && !confirm(`Replace items with "${tmpl.title}"?`)) {
         return;
       }
       currentProject.items = [];
@@ -2637,17 +2637,17 @@
     saveData();
     renderAll();
     closePopup(el.popupTemplates);
-    showToast(`✓ Applied custom template: ${tmpl.title}`);
+    showToast(`✓ Applied: ${tmpl.title}`);
   }
 
   function saveCurrentSheetAsTemplate() {
     if (!currentProject || !currentProject.items || currentProject.items.length === 0) {
-      showToast('⚠️ Current sheet has no measurements to save as template');
+      showToast('⚠️ Sheet is empty');
       return;
     }
 
     const defaultName = currentProject.title ? `${currentProject.title} Template` : 'Custom Template';
-    const name = window.prompt('Enter a name for this custom template:', defaultName);
+    const name = window.prompt('Template name:', defaultName);
     if (!name || !name.trim()) return;
 
     const newTemplate = {
@@ -2663,7 +2663,7 @@
 
     customTemplates.unshift(newTemplate);
     saveCustomTemplates();
-    showToast(`✓ Saved custom template: ${newTemplate.title}`);
+    showToast(`✓ Saved: ${newTemplate.title}`);
   }
 
   function renderCustomTemplates() {
@@ -2673,7 +2673,7 @@
     if (customTemplates.length === 0) {
       el.customTemplatesContainer.innerHTML = `
         <div style="font-size: 0.78rem; color: var(--text-muted); padding: 10px 12px; background: var(--bg-surface); border-radius: var(--radius-md); border: 1px dashed var(--border-color); text-align: center;">
-          No custom templates saved yet. Tap "+ Save Current Sheet" above to save your recurring setups.
+          No saved templates yet
         </div>
       `;
       return;
@@ -2880,7 +2880,7 @@
 
   function batchConvertProjectUnits(targetUnit) {
     if (!currentProject || !currentProject.items || currentProject.items.length === 0) {
-      showToast('⚠️ Current sheet has no measurements to convert');
+      showToast('⚠️ No items to convert');
       return;
     }
 
@@ -3079,7 +3079,7 @@
         const mode = chip.dataset.mode;
         if (mode && mode !== currentKbdMode) {
           applyKbdMode(mode, true);
-          showToast(mode === '123' ? '🔢 Numeric Keypad (123)' : '📐 Formula Keyboard (fx)', 900);
+          showToast(mode === '123' ? '🔢 Numeric (123)' : '📐 Formula (fx)', 900);
         } else if (mode) {
           applyKbdMode(mode, true);
         }
@@ -3445,7 +3445,7 @@
     el.btnCreateProject.addEventListener('click', () => {
       const name = el.inputNewProjectName.value.trim();
       if (!name) {
-        showToast('⚠️ Please enter a project title');
+        showToast('⚠️ Enter a title');
         return;
       }
       createNewProject(name);
@@ -3561,7 +3561,7 @@
     window.addEventListener('beforeprint', () => {
       if (currentProject && el.popupPdf && !el.popupPdf.classList.contains('active')) {
         const projTitle = (currentProject.title || '').trim();
-        el.pdfTitleInput.value = (projTitle && projTitle !== 'New Measurement Sheet') ? projTitle.toUpperCase() : 'SIZE SHEET';
+        el.pdfTitleInput.value = (projTitle && projTitle !== 'New Measurement Sheet' && projTitle !== 'New Sheet') ? projTitle.toUpperCase() : 'SIZE SHEET';
       }
       updatePdfPreview();
     });
@@ -3612,7 +3612,7 @@
     document.body.appendChild(dlAnchor);
     dlAnchor.click();
     dlAnchor.remove();
-    showToast('✓ Backup file exported');
+    showToast('✓ Backup exported');
   }
 
   function importBackup(e) {
@@ -3640,16 +3640,16 @@
             saveBranding();
           }
         } else {
-          showToast('⚠️ Invalid backup file format');
+          showToast('⚠️ Invalid backup file');
           return;
         }
 
         saveData();
         renderAll();
         renderProjectList();
-        showToast('✓ Backup restored successfully');
+        showToast('✓ Backup restored');
       } catch (err) {
-        showToast('⚠️ Failed to parse backup file');
+        showToast('⚠️ Failed to read backup');
       }
     };
     reader.readAsText(file);

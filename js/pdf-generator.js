@@ -624,7 +624,7 @@ const PDFGenerator = {
     if (sketchDataUrl) this.cacheImageForPdf(sketchDataUrl);
     if (options && options.companyLogo) this.cacheImageForPdf(options.companyLogo);
     const defaultOptions = {
-      title: (project.title && project.title !== 'New Measurement Sheet') ? project.title.toUpperCase() : 'SIZE SHEET',
+      title: (project.title && project.title !== 'New Measurement Sheet' && project.title !== 'New Sheet') ? project.title.toUpperCase() : 'SIZE SHEET',
       date: project.updatedAt ? new Date(project.updatedAt).toLocaleDateString() : new Date().toLocaleDateString(),
       includeSketch: false,
       includeSignature: false,
@@ -724,13 +724,13 @@ const PDFGenerator = {
 
     const totalCols = 3 + (incArea ? 1 : 0) + (incVolume ? 1 : 0) + (incNotes ? 1 : 0);
     if (items.length === 0) {
-      rowsHtml = `<tr><td colspan="${totalCols}" style="text-align:center;padding:18px;color:#64748b;">${onlyVerified ? 'No verified measurement records found to print' : 'No measurement records added yet'}</td></tr>`;
+      rowsHtml = `<tr><td colspan="${totalCols}" style="text-align:center;padding:18px;color:#64748b;">${onlyVerified ? 'No verified items' : 'No items yet'}</td></tr>`;
     }
 
     const sketchHtml = (opts.includeSketch && sketchDataUrl) ? `
       <div class="print-sketch-column">
-        <div class="print-sketch-title">Diagram / Visual Note</div>
-        <img class="print-sketch-img" src="${sketchDataUrl}" alt="Measurement Diagram" />
+        <div class="print-sketch-title">Sketch</div>
+        <img class="print-sketch-img" src="${sketchDataUrl}" alt="Sketch" />
       </div>
     ` : '';
 
@@ -796,8 +796,8 @@ const PDFGenerator = {
           </div>
           ${opts.includeSignature ? `
           <div class="print-signature-block">
-            <div class="print-sign-line">Measured By / Date</div>
-            <div class="print-sign-line">Approved / Customer</div>
+            <div class="print-sign-line">Measured By</div>
+            <div class="print-sign-line">Approved By</div>
           </div>` : ''}
         </div>` : ''}
       </div>
@@ -1046,8 +1046,9 @@ const PDFGenerator = {
 
     if (items.length === 0) {
       lines.push(`0.38 0.43 0.50 rg`);
-      const emptyMsg = onlyVerified ? 'No verified measurement records found to print' : 'No measurement records added yet';
-      lines.push(`BT /F1 ${ty.label} Tf ${(width / 2 - 110).toFixed(2)} ${(tableY - 22).toFixed(2)} Td (${emptyMsg}) Tj ET`);
+      const emptyMsg = onlyVerified ? 'No verified items' : 'No items yet';
+      const emptyX = Math.max(margin, (width - estimateWidth(emptyMsg, ty.label, false)) / 2);
+      lines.push(`BT /F1 ${ty.label} Tf ${emptyX.toFixed(2)} ${(tableY - 22).toFixed(2)} Td (${emptyMsg}) Tj ET`);
       tableY -= 30;
     }
 
@@ -1148,7 +1149,7 @@ const PDFGenerator = {
       lines.push(`0.97 0.98 0.99 rg ${margin} ${boxBottom.toFixed(2)} ${totalTableWidth.toFixed(2)} ${boxH.toFixed(2)} re f`);
       lines.push(`0.88 0.90 0.94 RG 0.6 w ${margin} ${boxBottom.toFixed(2)} ${totalTableWidth.toFixed(2)} ${boxH.toFixed(2)} re S`);
       lines.push(`0.28 0.33 0.41 rg`);
-      lines.push(`BT /F2 ${ty.sketchTitle} Tf ${margin + 10} ${(boxTop - 13).toFixed(2)} Td (DIAGRAM / VISUAL NOTE) Tj ET`);
+      lines.push(`BT /F2 ${ty.sketchTitle} Tf ${margin + 10} ${(boxTop - 13).toFixed(2)} Td (SKETCH) Tj ET`);
 
       const sx = margin + (totalTableWidth - sw) / 2;
       const sy = boxBottom + 8;
@@ -1196,8 +1197,8 @@ const PDFGenerator = {
         lines.push(`${sig1X.toFixed(2)} ${bottomY + 16} m ${(sig1X + sigW).toFixed(2)} ${bottomY + 16} l S`);
         lines.push(`${sig2X.toFixed(2)} ${bottomY + 16} m ${(sig2X + sigW).toFixed(2)} ${bottomY + 16} l S`);
 
-        const sig1Label = 'Measured By / Date';
-        const sig2Label = 'Approved / Customer';
+        const sig1Label = 'Measured By';
+        const sig2Label = 'Approved By';
         const sig1LabelX = sig1X + Math.max(0, (sigW - estimateWidth(sig1Label, ty.sign, false)) / 2);
         const sig2LabelX = sig2X + Math.max(0, (sigW - estimateWidth(sig2Label, ty.sign, false)) / 2);
         lines.push(`0.35 0.40 0.48 rg`);
@@ -1214,7 +1215,7 @@ const PDFGenerator = {
       const pageNumText = `Page ${pIdx + 1} of ${totalPages}`;
       const numW = estimateWidth(pageNumText, ty.footer, false);
       pageLines.push(`0.48 0.54 0.62 rg`);
-      pageLines.push(`BT /F1 ${ty.footer} Tf ${margin} 16 Td (SizeNotes Measurement Sheet) Tj ET`);
+      pageLines.push(`BT /F1 ${ty.footer} Tf ${margin} 16 Td (SizeNotes) Tj ET`);
       pageLines.push(`BT /F1 ${ty.footer} Tf ${(width - margin - numW).toFixed(2)} 16 Td (${sanitize(pageNumText)}) Tj ET`);
       pageLines.push('Q');
       return pageLines.join('\n');

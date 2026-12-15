@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#ffffff" id="metaThemeColor">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="description" content="Mobile app for measurement notes and single-page PDF printing. Single screen, zero tabs, pure popups.">
-  <title>SizeNotes - Measurement Notes & PDF Print</title>
+  <meta name="description" content="Clean single-screen measurement notes and PDF print.">
+  <title>SizeNotes — Size Notes & PDF</title>
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,7 +36,7 @@
           </div>
           <div class="brand-text">
             <span class="brand-title">SizeNotes</span>
-            <span class="brand-sheet-subtitle" id="headerSheetTitle">New Measurement Sheet</span>
+            <span class="brand-sheet-subtitle" id="headerSheetTitle">New Sheet</span>
           </div>
         </div>
 
@@ -60,8 +60,8 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="text" id="searchInput" class="search-input" placeholder="Search measurements..." aria-label="Search measurements" autocomplete="off" enterkeyhint="search">
-          <button type="button" id="btnClearSearch" class="clear-search-btn" title="Clear search" aria-label="Clear search">
+          <input type="text" id="searchInput" class="search-input" placeholder="Search..." aria-label="Search measurements" autocomplete="off" enterkeyhint="search">
+          <button type="button" id="btnClearSearch" class="clear-search-btn" title="Clear" aria-label="Clear search">
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -70,7 +70,7 @@
         </div>
         <div class="search-status-segmented" id="searchStatusFilter" role="group" aria-label="Filter measurements by status">
           <button type="button" class="search-status-chip active" data-status="all" aria-pressed="true">All</button>
-          <button type="button" class="search-status-chip" data-status="verified" aria-pressed="false" title="Show only verified measurements">
+          <button type="button" class="search-status-chip" data-status="verified" aria-pressed="false" title="Verified only">
             <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
@@ -95,8 +95,8 @@
             <line x1="9" y1="15" x2="15" y2="15"></line>
           </svg>
         </div>
-        <div class="empty-title">No Measurements Yet</div>
-        <div class="empty-desc">Add a measurement or pick a template.</div>
+        <div class="empty-title">No Items Yet</div>
+        <div class="empty-desc">Add a size or pick a preset.</div>
         <div class="empty-actions">
           <button class="btn btn-primary" id="btnEmptyAdd">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -174,8 +174,8 @@
             </svg>
           </span>
           <span class="nav-sheet-card-info">
-            <span class="nav-sheet-card-eyebrow">Active Sheet</span>
-            <span class="nav-sheet-card-title" id="navActiveSheetName">New Measurement Sheet</span>
+            <span class="nav-sheet-card-eyebrow">Sheet</span>
+            <span class="nav-sheet-card-title" id="navActiveSheetName">New Sheet</span>
           </span>
           <span class="nav-pill-badge" id="navSheetsCountBadge">1</span>
           <svg class="nav-item-chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -195,8 +195,8 @@
                 </svg>
               </span>
               <span class="nav-item-text">
-                <span class="nav-item-title">New Measurement</span>
-                <span class="nav-item-desc">Add dimension note</span>
+                <span class="nav-item-title">Add Item</span>
+                <span class="nav-item-desc">New dimension</span>
               </span>
               <svg class="nav-item-chevron" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="9 18 15 12 9 6"></polyline>
@@ -211,8 +211,8 @@
                 </svg>
               </span>
               <span class="nav-item-text">
-                <span class="nav-item-title">Sketch &amp; Diagram</span>
-                <span class="nav-item-desc" id="navSketchDesc">Draw or annotate photo</span>
+                <span class="nav-item-title">Sketch</span>
+                <span class="nav-item-desc" id="navSketchDesc">Draw or photo</span>
               </span>
               <span class="nav-status-dot" id="sketchBadgeDot" style="display: none;" aria-label="Saved sketch"></span>
               <svg class="nav-item-chevron" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -229,8 +229,8 @@
                 </svg>
               </span>
               <span class="nav-item-text">
-                <span class="nav-item-title">Export &amp; Print PDF</span>
-                <span class="nav-item-desc">PDF, Share, CSV &amp; summary</span>
+                <span class="nav-item-title">Export PDF</span>
+                <span class="nav-item-desc">PDF &amp; print</span>
               </span>
               <svg class="nav-item-chevron" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="9 18 15 12 9 6"></polyline>
@@ -250,8 +250,8 @@
                 </svg>
               </span>
               <span class="nav-item-text">
-                <span class="nav-item-title">Templates &amp; CSV</span>
-                <span class="nav-item-desc">Presets, saved &amp; import</span>
+                <span class="nav-item-title">Templates</span>
+                <span class="nav-item-desc">Presets &amp; CSV</span>
               </span>
               <svg class="nav-item-chevron" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="9 18 15 12 9 6"></polyline>
@@ -274,8 +274,8 @@
                 </svg>
               </span>
               <span class="nav-item-text">
-                <span class="nav-item-title">Unit Converter &amp; Calc</span>
-                <span class="nav-item-desc">Units, area, volume &amp; batch</span>
+                <span class="nav-item-title">Converter</span>
+                <span class="nav-item-desc">Units, area &amp; volume</span>
               </span>
               <svg class="nav-item-chevron" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="9 18 15 12 9 6"></polyline>
@@ -298,7 +298,7 @@
             </svg>
           </span>
           <span class="nav-item-text">
-            <span class="nav-item-title">Color Theme</span>
+            <span class="nav-item-title">Theme</span>
             <span class="nav-item-desc" id="navThemeName">Clean White</span>
           </span>
           <span class="nav-theme-dots" aria-hidden="true">
@@ -330,7 +330,7 @@
               <path d="m11.5 9.5 2-2"></path>
             </svg>
           </div>
-          <span id="measurementModalTitleText">Add Measurement</span>
+          <span id="measurementModalTitleText">Add</span>
         </div>
         <div class="popup-header-actions">
           <button type="button" class="popup-icon-action-btn danger" id="btnDeleteMeasurement" title="Delete measurement" aria-label="Delete measurement" style="display: none;">
@@ -351,8 +351,8 @@
       <div class="popup-body">
         <!-- Label Field -->
         <div class="form-group">
-          <label class="form-label" for="inputItemLabel">Item Name</label>
-          <input type="text" id="inputItemLabel" class="form-input modern-field-input" placeholder="e.g. Kitchen Countertop" autocomplete="off" enterkeyhint="next">
+          <label class="form-label" for="inputItemLabel">Name</label>
+          <input type="text" id="inputItemLabel" class="form-input modern-field-input" placeholder="e.g. Door frame" autocomplete="off" enterkeyhint="next">
         </div>
 
         <!-- Dimension Mode & Value Card -->
@@ -363,7 +363,7 @@
               <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path>
               </svg>
-              <span>Dimensions</span>
+              <span>Size</span>
               <span class="dim-mode-pill" id="dimModePill">1D</span>
             </div>
 
@@ -501,8 +501,8 @@
 
         <!-- Notes / Specs -->
         <div class="form-group">
-          <label class="form-label" for="inputItemNotes">Notes (Optional)</label>
-          <textarea id="inputItemNotes" class="form-textarea modern-field-input" placeholder="Add specs, clearance, or notes..."></textarea>
+          <label class="form-label" for="inputItemNotes">Notes</label>
+          <textarea id="inputItemNotes" class="form-textarea modern-field-input" placeholder="Optional notes..."></textarea>
         </div>
 
         <!-- Status Checkbox -->
@@ -510,10 +510,10 @@
           <input type="checkbox" id="checkVerified" class="custom-checkbox-input verified-check-input">
           <div class="verified-card-content">
             <div class="verified-card-title-row">
-              <span class="verified-card-title">Verified On-Site</span>
-              <span class="verified-status-pill" id="verifiedStatusPill">Unverified</span>
+              <span class="verified-card-title">Verified</span>
+              <span class="verified-status-pill" id="verifiedStatusPill">Pending</span>
             </div>
-            <div class="verified-card-subtitle">Checked and confirmed on-site</div>
+            <div class="verified-card-subtitle">Confirmed on-site</div>
           </div>
         </label>
       </div>
@@ -569,10 +569,10 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
             </svg>
-            <span>Existing Sheets</span>
+            <span>Saved</span>
             <span class="sheets-count-badge" id="sheetsCountBadge">1</span>
           </div>
-          <span class="existing-sheets-hint">Tap to switch</span>
+          <span class="existing-sheets-hint">Tap to open</span>
         </div>
 
         <div class="project-list" id="projectListContainer">
@@ -582,7 +582,7 @@
         <!-- Backup / Data Tools -->
         <div class="sheets-backup-section">
           <div style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;">
-            Backup & Import
+            Backup
           </div>
           <div style="display: flex; gap: 8px;">
             <button type="button" class="btn btn-secondary btn-block" id="btnExportData" style="font-size: 0.8rem;">
@@ -591,7 +591,7 @@
                 <polyline points="7 10 12 15 17 10"></polyline>
                 <line x1="12" y1="15" x2="12" y2="3"></line>
               </svg>
-              <span>Export JSON</span>
+              <span>Export</span>
             </button>
             <label class="btn btn-secondary btn-block" style="font-size: 0.8rem; cursor: pointer; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -599,19 +599,19 @@
                 <polyline points="17 8 12 3 7 8"></polyline>
                 <line x1="12" y1="3" x2="12" y2="15"></line>
               </svg>
-              <span>Import JSON</span>
+              <span>Import</span>
               <input type="file" id="importFileInput" accept=".json" style="display: none;">
             </label>
           </div>
           <div style="display: flex; gap: 8px; margin-top: 8px;">
-            <label class="btn btn-secondary btn-block" id="btnImportCsvProjects" style="font-size: 0.8rem; cursor: pointer; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 6px;" title="Import items into current sheet from CSV cut-list">
+            <label class="btn btn-secondary btn-block" id="btnImportCsvProjects" style="font-size: 0.8rem; cursor: pointer; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 6px;" title="Import from CSV">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                 <polyline points="14 2 14 8 20 8"></polyline>
                 <line x1="12" y1="18" x2="12" y2="12"></line>
                 <polyline points="9 15 12 12 15 15"></polyline>
               </svg>
-              <span>Import CSV Items</span>
+              <span>Import CSV</span>
               <input type="file" id="importCsvInput" accept=".csv,text/csv" style="display: none;">
             </label>
           </div>
@@ -636,7 +636,7 @@
               <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
             </svg>
           </div>
-          <span>Diagram &amp; Sketch</span>
+          <span>Sketch</span>
         </div>
         <div class="popup-header-actions">
           <button type="button" class="popup-icon-action-btn danger" id="btnRemoveSketch" title="Delete diagram" aria-label="Delete diagram">
@@ -750,9 +750,9 @@
                 <path d="M10 22h4"></path>
                 <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"></path>
               </svg>
-              Draw &amp; label parts
+              Draw &amp; label
             </span>
-            <span id="sketchStatusLabel">No sketch saved</span>
+            <span id="sketchStatusLabel">Empty</span>
           </div>
         </div>
       </div>
@@ -824,30 +824,30 @@
             <div class="pdf-control-card">
               <div class="pdf-options-grid">
                 <div class="form-group pdf-field-group">
-                  <label class="form-label pdf-field-label" for="pdfTitleInput">Document Title</label>
+                  <label class="form-label pdf-field-label" for="pdfTitleInput">Title</label>
                   <input type="text" id="pdfTitleInput" class="form-input modern-field-input pdf-compact-input" value="SIZE SHEET" placeholder="SIZE SHEET">
                 </div>
                 <div class="form-group pdf-field-group pdf-common-unit-group">
-                  <label class="form-label pdf-field-label" for="pdfCommonUnit">Output Unit</label>
-                  <select id="pdfCommonUnit" class="form-select modern-field-input pdf-compact-input" title="Convert printed linear values to one unit">
-                    <option value="">Keep original</option>
+                  <label class="form-label pdf-field-label" for="pdfCommonUnit">Unit</label>
+                  <select id="pdfCommonUnit" class="form-select modern-field-input pdf-compact-input" title="Convert printed sizes">
+                    <option value="">Original</option>
                     <optgroup label="Metric">
-                      <option value="mm">Millimeters (mm)</option>
-                      <option value="cm">Centimeters (cm)</option>
-                      <option value="m">Meters (m)</option>
+                      <option value="mm">mm · Millimeters</option>
+                      <option value="cm">cm · Centimeters</option>
+                      <option value="m">m · Meters</option>
                     </optgroup>
                     <optgroup label="Imperial">
-                      <option value="in">Inches (in)</option>
-                      <option value="ft">Feet (ft)</option>
-                      <option value="yd">Yards (yd)</option>
+                      <option value="in">in · Inches</option>
+                      <option value="ft">ft · Feet</option>
+                      <option value="yd">yd · Yards</option>
                     </optgroup>
                   </select>
                 </div>
                 <div class="pdf-unit-split-row">
                   <div class="form-group pdf-field-group">
-                    <label class="form-label pdf-field-label" for="pdfAreaUnit">Area Unit</label>
-                    <select id="pdfAreaUnit" class="form-select modern-field-input pdf-compact-input" title="Convert printed area values to a separate unit">
-                      <option value="">Auto (unit²)</option>
+                    <label class="form-label pdf-field-label" for="pdfAreaUnit">Area</label>
+                    <select id="pdfAreaUnit" class="form-select modern-field-input pdf-compact-input" title="Area unit">
+                      <option value="">Auto</option>
                       <optgroup label="Metric">
                         <option value="mm²">mm²</option>
                         <option value="cm²">cm²</option>
@@ -861,14 +861,14 @@
                     </select>
                   </div>
                   <div class="form-group pdf-field-group">
-                    <label class="form-label pdf-field-label" for="pdfVolumeUnit">Volume Unit</label>
-                    <select id="pdfVolumeUnit" class="form-select modern-field-input pdf-compact-input" title="Convert printed volume values to a separate unit">
-                      <option value="">Auto (unit³)</option>
+                    <label class="form-label pdf-field-label" for="pdfVolumeUnit">Volume</label>
+                    <select id="pdfVolumeUnit" class="form-select modern-field-input pdf-compact-input" title="Volume unit">
+                      <option value="">Auto</option>
                       <optgroup label="Metric">
                         <option value="mm³">mm³</option>
                         <option value="cm³">cm³</option>
                         <option value="m³">m³</option>
-                        <option value="L">Liters (L)</option>
+                        <option value="L">L · Liters</option>
                       </optgroup>
                       <optgroup label="Imperial">
                         <option value="cu in">cu in</option>
@@ -879,10 +879,10 @@
                   </div>
                 </div>
                 <div class="form-group pdf-field-group">
-                  <span class="form-label pdf-field-label">PDF Text Size</span>
+                  <span class="form-label pdf-field-label">Text Size</span>
                   <div class="pdf-size-segmented" id="pdfTextSizeGroup" role="radiogroup" aria-label="PDF text size">
                     <button type="button" class="pdf-size-btn" data-pdf-size="compact">Compact</button>
-                    <button type="button" class="pdf-size-btn active" data-pdf-size="normal">Readable</button>
+                    <button type="button" class="pdf-size-btn active" data-pdf-size="normal">Normal</button>
                     <button type="button" class="pdf-size-btn" data-pdf-size="large">Large</button>
                   </div>
                 </div>
@@ -890,31 +890,31 @@
             </div>
 
             <div class="pdf-control-card pdf-checks-group">
-              <label class="form-label pdf-field-label">Sections &amp; Columns</label>
+              <label class="form-label pdf-field-label">Include</label>
               <div class="pdf-options-checks">
-                <label class="pdf-checkbox-chip" title="Include diagram sketch in PDF">
+                <label class="pdf-checkbox-chip" title="Include sketch">
                   <input type="checkbox" id="pdfIncludeSketch" class="custom-checkbox-input">
                   <span>Sketch</span>
                 </label>
-                <label class="pdf-checkbox-chip" title="Include signature approval lines">
+                <label class="pdf-checkbox-chip" title="Include signatures">
                   <input type="checkbox" id="pdfIncludeSign" class="custom-checkbox-input">
                   <span>Signatures</span>
                 </label>
-                <label class="pdf-checkbox-chip" title="Include calculated surface areas">
+                <label class="pdf-checkbox-chip" title="Include area">
                   <input type="checkbox" id="pdfIncludeArea" class="custom-checkbox-input">
                   <span>Area</span>
                 </label>
-                <label class="pdf-checkbox-chip" title="Include calculated 3D volume">
+                <label class="pdf-checkbox-chip" title="Include volume">
                   <input type="checkbox" id="pdfIncludeVolume" class="custom-checkbox-input">
                   <span>Volume</span>
                 </label>
-                <label class="pdf-checkbox-chip" title="Include item specification notes">
+                <label class="pdf-checkbox-chip" title="Include notes">
                   <input type="checkbox" id="pdfIncludeNotes" class="custom-checkbox-input">
                   <span>Notes</span>
                 </label>
-                <label class="pdf-checkbox-chip chip-verified" id="chipPdfOnlyVerified" title="Export only items marked as verified">
+                <label class="pdf-checkbox-chip chip-verified" id="chipPdfOnlyVerified" title="Verified only">
                   <input type="checkbox" id="pdfOnlyVerified" class="custom-checkbox-input">
-                  <span>Only Verified</span>
+                  <span>Verified</span>
                 </label>
               </div>
             </div>
@@ -930,15 +930,15 @@
                     <path d="M8 10h.01"></path><path d="M16 10h.01"></path>
                     <path d="M8 14h.01"></path><path d="M16 14h.01"></path>
                   </svg>
-                  <span>Company Header</span>
+                  <span>Branding</span>
                   <span class="branding-optional-tag">Optional</span>
                 </div>
                 <span class="branding-arrow">▾</span>
               </summary>
               <div class="branding-body">
                 <div class="branding-inputs-row">
-                  <input type="text" id="pdfCompanyInput" class="form-input modern-field-input pdf-compact-input" placeholder="Company name" style="flex: 1.2;">
-                  <input type="text" id="pdfContactInput" class="form-input modern-field-input pdf-compact-input" placeholder="Contact info" style="flex: 1;">
+                  <input type="text" id="pdfCompanyInput" class="form-input modern-field-input pdf-compact-input" placeholder="Name" style="flex: 1.2;">
+                  <input type="text" id="pdfContactInput" class="form-input modern-field-input pdf-compact-input" placeholder="Contact" style="flex: 1;">
                 </div>
                 <div class="branding-logo-row">
                   <label class="btn btn-secondary btn-sm branding-upload-btn">
@@ -947,7 +947,7 @@
                       <circle cx="8.5" cy="8.5" r="1.5"></circle>
                       <polyline points="21 15 16 10 5 21"></polyline>
                     </svg>
-                    Upload Logo
+                    Logo
                     <input type="file" id="pdfLogoInput" accept="image/*" style="display: none;">
                   </label>
                   <div id="pdfLogoPreviewContainer" class="branding-logo-preview-wrap" style="display: none;">
@@ -962,13 +962,13 @@
       </div>
 
       <div class="popup-footer pdf-modal-footer">
-        <button type="button" class="btn btn-primary" id="btnDownloadPdf" title="Download PDF file">
+        <button type="button" class="btn btn-primary" id="btnDownloadPdf" title="Download PDF">
           <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="7 10 12 15 17 10"></polyline>
             <line x1="12" y1="15" x2="12" y2="3"></line>
           </svg>
-          <span>Download PDF</span>
+          <span>Download</span>
         </button>
 
         <button type="button" class="btn btn-secondary" id="btnPrintSheet" title="Print A4 sheet">
@@ -1017,18 +1017,18 @@
             </span>
             <div>
               <div class="template-title template-import-title">Import CSV</div>
-              <div class="template-items">Load items from a .csv file</div>
+              <div class="template-items">Load from .csv</div>
             </div>
           </div>
-          <span class="template-upload-pill">Upload CSV</span>
+          <span class="template-upload-pill">Choose</span>
           <input type="file" id="importCsvInputTemplate" accept=".csv,text/csv" style="display: none;">
         </label>
 
         <!-- Custom Saved Templates -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-          <span style="font-size: 0.78rem; font-weight: 700; color: var(--accent-primary); text-transform: uppercase;">Saved Templates</span>
+          <span style="font-size: 0.78rem; font-weight: 700; color: var(--accent-primary); text-transform: uppercase;">Saved</span>
           <button type="button" class="btn btn-secondary" id="btnSaveSheetAsTemplate" style="padding: 4px 10px; font-size: 0.75rem;">
-            + Save Sheet
+            + Save
           </button>
         </div>
         <div class="custom-templates-list" id="customTemplatesContainer" style="margin-bottom: 14px;">
@@ -1050,8 +1050,8 @@
                 </svg>
               </span>
               <div>
-                <div class="template-title">Room &amp; Interior</div>
-                <div class="template-items">Length, Width, Height, Windows, Doors</div>
+                <div class="template-title">Room</div>
+                <div class="template-items">L, W, H, Windows, Doors</div>
               </div>
             </div>
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -1070,8 +1070,8 @@
                 </svg>
               </span>
               <div>
-                <div class="template-title">Tailoring &amp; Fit</div>
-                <div class="template-items">Chest, Waist, Hips, Shoulder, Sleeve</div>
+                <div class="template-title">Tailoring</div>
+                <div class="template-items">Chest, Waist, Hips, Sleeve</div>
               </div>
             </div>
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -1086,8 +1086,8 @@
                 </svg>
               </span>
               <div>
-                <div class="template-title">Carpentry &amp; Wood</div>
-                <div class="template-items">L/W/H, Thickness, Shelves, Kerf</div>
+                <div class="template-title">Carpentry</div>
+                <div class="template-items">L/W/H, Shelves, Kerf</div>
               </div>
             </div>
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -1104,8 +1104,8 @@
                 </svg>
               </span>
               <div>
-                <div class="template-title">Box &amp; Shipping</div>
-                <div class="template-items">Outer L/W/H, Clearance, Volume, Weight</div>
+                <div class="template-title">Shipping</div>
+                <div class="template-items">Box L/W/H, Volume, Weight</div>
               </div>
             </div>
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -1116,8 +1116,8 @@
           <label class="template-checkbox-card is-checked" id="templateCheckboxCard" for="checkAppendTemplate">
             <input type="checkbox" id="checkAppendTemplate" class="custom-checkbox-input" checked>
             <div class="template-checkbox-content">
-              <span class="template-checkbox-title">Keep current items</span>
-              <span class="template-checkbox-sub">Add to sheet instead of replacing</span>
+              <span class="template-checkbox-title">Append items</span>
+              <span class="template-checkbox-sub">Keep existing measurements</span>
             </div>
           </label>
         </div>
@@ -1151,7 +1151,7 @@
               <line x1="8" y1="6" x2="16" y2="6"></line>
             </svg>
           </div>
-          <span>Unit Converter &amp; Calc</span>
+          <span>Converter</span>
         </div>
         <button type="button" class="popup-close-btn" data-close-popup title="Close popup" aria-label="Close popup">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1164,17 +1164,21 @@
       <div class="popup-body">
         <div class="converter-container">
           <!-- Converter -->
-          <div class="form-label">Unit Converter</div>
+          <div class="form-label">Convert</div>
           <div class="converter-row">
             <div class="converter-side">
               <input type="text" id="convFromVal" class="form-input modern-field-input converter-input" value="10" placeholder="0" aria-label="Value to convert" autocomplete="off" inputmode="decimal">
               <select id="convFromUnit" class="form-select converter-select" aria-label="From unit">
-                <option value="in">Inches (in)</option>
-                <option value="cm" selected>Centimeters (cm)</option>
-                <option value="mm">Millimeters (mm)</option>
-                <option value="m">Meters (m)</option>
-                <option value="ft">Feet (ft)</option>
-                <option value="yd">Yards (yd)</option>
+                <optgroup label="Metric">
+                  <option value="mm">mm</option>
+                  <option value="cm" selected>cm</option>
+                  <option value="m">m</option>
+                </optgroup>
+                <optgroup label="Imperial">
+                  <option value="in">in</option>
+                  <option value="ft">ft</option>
+                  <option value="yd">yd</option>
+                </optgroup>
               </select>
             </div>
 
@@ -1190,12 +1194,16 @@
             <div class="converter-side converter-side-result">
               <input type="text" id="convToVal" class="form-input modern-field-input converter-input converter-output" readonly title="Tap to copy converted value" aria-label="Converted value">
               <select id="convToUnit" class="form-select converter-select" aria-label="To unit">
-                <option value="in" selected>Inches (in)</option>
-                <option value="cm">Centimeters (cm)</option>
-                <option value="mm">Millimeters (mm)</option>
-                <option value="m">Meters (m)</option>
-                <option value="ft">Feet (ft)</option>
-                <option value="yd">Yards (yd)</option>
+                <optgroup label="Metric">
+                  <option value="mm">mm</option>
+                  <option value="cm">cm</option>
+                  <option value="m">m</option>
+                </optgroup>
+                <optgroup label="Imperial">
+                  <option value="in" selected>in</option>
+                  <option value="ft">ft</option>
+                  <option value="yd">yd</option>
+                </optgroup>
               </select>
             </div>
           </div>
@@ -1205,7 +1213,7 @@
           <div class="calc-section-header">
             <div class="form-label" style="margin: 0;">Area &amp; Volume</div>
             <div class="calc-input-unit-wrap">
-              <label class="calc-input-unit-label" for="calcInputUnit">Input</label>
+              <label class="calc-input-unit-label" for="calcInputUnit">Unit</label>
               <select id="calcInputUnit" class="form-select calc-header-unit-select" aria-label="Calculator input unit">
                 <option value="mm">mm</option>
                 <option value="cm" selected>cm</option>
@@ -1217,13 +1225,13 @@
             </div>
           </div>
           <div class="calc-inputs-grid">
-            <input type="text" id="calcL" class="form-input modern-field-input" placeholder="Length" autocomplete="off" inputmode="decimal">
-            <input type="text" id="calcW" class="form-input modern-field-input" placeholder="Width" autocomplete="off" inputmode="decimal">
-            <input type="text" id="calcH" class="form-input modern-field-input" placeholder="Height" autocomplete="off" inputmode="decimal">
+            <input type="text" id="calcL" class="form-input modern-field-input" placeholder="L" autocomplete="off" inputmode="decimal">
+            <input type="text" id="calcW" class="form-input modern-field-input" placeholder="W" autocomplete="off" inputmode="decimal">
+            <input type="text" id="calcH" class="form-input modern-field-input" placeholder="H" autocomplete="off" inputmode="decimal">
           </div>
           <div class="calc-results-card">
             <div class="calc-stat">
-              <div class="calc-stat-label">Area (L×W)</div>
+              <div class="calc-stat-label">Area</div>
               <div id="calcAreaVal" class="calc-stat-val accent">0.00</div>
               <select id="calcAreaUnit" class="form-select calc-unit-select" aria-label="Area output unit" title="Area output unit">
                 <option value="">Auto</option>
@@ -1264,22 +1272,22 @@
                 <polyline points="1 20 1 14 7 14"></polyline>
                 <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
               </svg>
-              <span>Convert Sheet Units</span>
+              <span>Batch Convert</span>
             </div>
             <div class="batch-convert-desc">
-              Change all items in this sheet to one unit:
+              Update all sheet items:
             </div>
             <div class="batch-convert-row">
               <select id="selectBatchTargetUnit" class="form-select modern-field-input" style="flex: 1;">
-                <option value="cm">Centimeters (cm)</option>
-                <option value="in">Inches (in)</option>
-                <option value="mm">Millimeters (mm)</option>
-                <option value="m">Meters (m)</option>
-                <option value="ft">Feet (ft)</option>
-                <option value="yd">Yards (yd)</option>
+                <option value="cm">cm · Centimeters</option>
+                <option value="in">in · Inches</option>
+                <option value="mm">mm · Millimeters</option>
+                <option value="m">m · Meters</option>
+                <option value="ft">ft · Feet</option>
+                <option value="yd">yd · Yards</option>
               </select>
               <button type="button" class="btn btn-primary" id="btnBatchConvertUnits" style="padding: 0 16px; white-space: nowrap; font-size: 0.84rem;">
-                Convert All
+                Apply
               </button>
             </div>
           </div>
@@ -1307,7 +1315,7 @@
               <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.563-2.512 5.563-5.563C22 6.5 17.5 2 12 2z"></path>
             </svg>
           </div>
-          <span>Color Theme</span>
+          <span>Theme</span>
         </div>
         <button type="button" class="popup-close-btn" data-close-popup title="Close popup" aria-label="Close popup">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1318,10 +1326,6 @@
       </div>
 
       <div class="popup-body">
-        <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 12px;">
-          Pick a theme:
-        </div>
-
         <div class="theme-options-grid">
           <!-- Clean Light White (Default) -->
           <div class="theme-card active" data-theme="light">
@@ -1333,7 +1337,7 @@
               </div>
               <div class="theme-meta">
                 <div class="theme-name">Clean White</div>
-                <div class="theme-desc">Clean light mode</div>
+                <div class="theme-desc">Minimal light</div>
               </div>
             </div>
             <span class="theme-check-icon">✓</span>
@@ -1349,7 +1353,7 @@
               </div>
               <div class="theme-meta">
                 <div class="theme-name">Obsidian Azure</div>
-                <div class="theme-desc">OLED dark &amp; cyan</div>
+                <div class="theme-desc">OLED cyan</div>
               </div>
             </div>
             <span class="theme-check-icon">✓</span>
@@ -1365,7 +1369,7 @@
               </div>
               <div class="theme-meta">
                 <div class="theme-name">Blueprint Tech</div>
-                <div class="theme-desc">Deep navy &amp; blue</div>
+                <div class="theme-desc">Deep navy</div>
               </div>
             </div>
             <span class="theme-check-icon">✓</span>
@@ -1381,7 +1385,7 @@
               </div>
               <div class="theme-meta">
                 <div class="theme-name">Workshop Amber</div>
-                <div class="theme-desc">Dark &amp; warm gold</div>
+                <div class="theme-desc">Dark gold</div>
               </div>
             </div>
             <span class="theme-check-icon">✓</span>
@@ -1397,7 +1401,7 @@
               </div>
               <div class="theme-meta">
                 <div class="theme-name">Emerald Craft</div>
-                <div class="theme-desc">Deep forest &amp; mint</div>
+                <div class="theme-desc">Forest mint</div>
               </div>
             </div>
             <span class="theme-check-icon">✓</span>
