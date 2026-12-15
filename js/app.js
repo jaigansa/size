@@ -83,6 +83,7 @@
   let currentProject = null;
   let activeEditingItemId = null;
   let searchQuery = '';
+  let statusFilter = 'all'; // 'all' | 'verified'
   let sketchPad = null;
   let lastDeletedItem = null;
   let activeDimMode = '1d'; // '1d', '2d', '3d'
@@ -93,13 +94,25 @@
 
   // --- DOM Elements ---
   const el = {
-    // Top Bar
-    btnOpenProjects: document.getElementById('btnOpenProjects'),
-    btnOpenTheme: document.getElementById('btnOpenTheme'),
-    btnOpenSketch: document.getElementById('btnOpenSketch'),
-    btnOpenTemplates: document.getElementById('btnOpenTemplates'),
-    btnOpenConverter: document.getElementById('btnOpenConverter'),
-    btnOpenPdf: document.getElementById('btnOpenPdf'),
+    // Top Bar & Navigation Drawer
+    btnOpenNavMenu: document.getElementById('btnOpenNavMenu'),
+    headerSheetTitle: document.getElementById('headerSheetTitle'),
+    headerSketchDot: document.getElementById('headerSketchDot'),
+    navDrawerOverlay: document.getElementById('navDrawerOverlay'),
+    navDrawer: document.getElementById('navDrawer'),
+    btnCloseNavDrawer: document.getElementById('btnCloseNavDrawer'),
+    navDrawerStats: document.getElementById('navDrawerStats'),
+    navActiveSheetName: document.getElementById('navActiveSheetName'),
+    navSheetsCountBadge: document.getElementById('navSheetsCountBadge'),
+    navSketchDesc: document.getElementById('navSketchDesc'),
+    navThemeName: document.getElementById('navThemeName'),
+    navBtnProjects: document.getElementById('navBtnProjects'),
+    navBtnAddMeasurement: document.getElementById('navBtnAddMeasurement'),
+    navBtnSketch: document.getElementById('navBtnSketch'),
+    navBtnPdf: document.getElementById('navBtnPdf'),
+    navBtnTemplates: document.getElementById('navBtnTemplates'),
+    navBtnConverter: document.getElementById('navBtnConverter'),
+    navBtnTheme: document.getElementById('navBtnTheme'),
     sketchBadgeDot: document.getElementById('sketchBadgeDot'),
     
     // Stats
@@ -113,6 +126,7 @@
     searchBoxUnified: document.getElementById('searchBoxUnified'),
     searchInput: document.getElementById('searchInput'),
     btnClearSearch: document.getElementById('btnClearSearch'),
+    searchStatusFilter: document.getElementById('searchStatusFilter'),
 
     // List & Empty state
     measurementList: document.getElementById('measurementList'),
@@ -120,20 +134,24 @@
     btnEmptyAdd: document.getElementById('btnEmptyAdd'),
     btnEmptyTemplate: document.getElementById('btnEmptyTemplate'),
 
-    // Bottom Bar
+    // Floating Add Button
     btnOpenAddMeasurement: document.getElementById('btnOpenAddMeasurement'),
-    btnBottomPdf: document.getElementById('btnBottomPdf'),
-    btnBottomSketch: document.getElementById('btnBottomSketch'),
 
     // Measurement Modal
     popupMeasurement: document.getElementById('popupMeasurement'),
     measurementModalTitle: document.getElementById('measurementModalTitle'),
+    measurementModalTitleText: document.getElementById('measurementModalTitleText'),
+    dimSectionCard: document.getElementById('dimSectionCard'),
+    dimModePill: document.getElementById('dimModePill'),
+    quickValueHelpers: document.getElementById('quickValueHelpers'),
     dimModeTabs: document.getElementById('dimModeTabs'),
     compositeInputsBox: document.getElementById('compositeInputsBox'),
     compositeInputsGrid: document.getElementById('compositeInputsGrid'),
     inputDimL: document.getElementById('inputDimL'),
     inputDimW: document.getElementById('inputDimW'),
     inputDimH: document.getElementById('inputDimH'),
+    colDimL: document.getElementById('colDimL'),
+    colDimW: document.getElementById('colDimW'),
     colDimH: document.getElementById('colDimH'),
     sepDimW: document.getElementById('sepDimW'),
     sepDimH: document.getElementById('sepDimH'),
@@ -203,14 +221,19 @@
     pdfIncludeVolume: document.getElementById('pdfIncludeVolume'),
     pdfIncludeNotes: document.getElementById('pdfIncludeNotes'),
     pdfCommonUnit: document.getElementById('pdfCommonUnit'),
+    pdfAreaUnit: document.getElementById('pdfAreaUnit'),
+    pdfVolumeUnit: document.getElementById('pdfVolumeUnit'),
     pdfOnlyVerified: document.getElementById('pdfOnlyVerified'),
     chipPdfOnlyVerified: document.getElementById('chipPdfOnlyVerified'),
     brandingDetails: document.getElementById('brandingDetails'),
+    pdfPreviewCol: document.getElementById('pdfPreviewCol'),
+    btnZoomPreview: document.getElementById('btnZoomPreview'),
+    btnExpandPreview: document.getElementById('btnExpandPreview'),
+    pdfTextSizeGroup: document.getElementById('pdfTextSizeGroup'),
+    btnPrintSheet: document.getElementById('btnPrintSheet'),
     pdfLivePreview: document.getElementById('pdfLivePreview'),
-    btnShareSheet: document.getElementById('btnShareSheet'),
+    printContainer: document.getElementById('printContainer'),
     btnDownloadPdf: document.getElementById('btnDownloadPdf'),
-    btnDownloadCsv: document.getElementById('btnDownloadCsv'),
-    btnCopyTextSummary: document.getElementById('btnCopyTextSummary'),
 
     // Templates Modal
     popupTemplates: document.getElementById('popupTemplates'),
@@ -233,9 +256,13 @@
     calcL: document.getElementById('calcL'),
     calcW: document.getElementById('calcW'),
     calcH: document.getElementById('calcH'),
+    calcInputUnit: document.getElementById('calcInputUnit'),
     calcAreaVal: document.getElementById('calcAreaVal'),
+    calcAreaUnit: document.getElementById('calcAreaUnit'),
     calcPerimVal: document.getElementById('calcPerimVal'),
+    calcPerimUnit: document.getElementById('calcPerimUnit'),
     calcVolVal: document.getElementById('calcVolVal'),
+    calcVolUnit: document.getElementById('calcVolUnit'),
     selectBatchTargetUnit: document.getElementById('selectBatchTargetUnit'),
     btnBatchConvertUnits: document.getElementById('btnBatchConvertUnits'),
 
@@ -369,6 +396,14 @@
   // COLOR THEMES SYSTEM
   // ==========================================================================
 
+  const THEME_NAMES = {
+    light: 'Clean White',
+    obsidian: 'Obsidian Azure',
+    blueprint: 'Blueprint Tech',
+    workshop: 'Workshop Amber',
+    emerald: 'Emerald Craft'
+  };
+
   function initTheme() {
     let savedTheme = 'light';
     try {
@@ -377,10 +412,6 @@
       savedTheme = 'light';
     }
     applyTheme(savedTheme, false);
-
-    if (el.btnOpenTheme) {
-      el.btnOpenTheme.addEventListener('click', () => openPopup(el.popupTheme));
-    }
 
     if (el.popupTheme) {
       el.popupTheme.querySelectorAll('.theme-card').forEach(card => {
@@ -396,8 +427,7 @@
   function applyTheme(themeName, showToastMsg = true) {
     const validThemes = ['light', 'obsidian', 'blueprint', 'workshop', 'emerald'];
     if (!validThemes.includes(themeName)) {
-      if (themeName === 'sunlight' || themeName === 'white') themeName = 'light';
-      else themeName = 'light';
+      themeName = 'light';
     }
 
     document.documentElement.dataset.theme = themeName;
@@ -425,16 +455,125 @@
       });
     }
 
-    if (showToastMsg) {
-      const names = {
-        light: 'Clean White',
-        obsidian: 'Obsidian Azure',
-        blueprint: 'Blueprint Tech',
-        workshop: 'Workshop Amber',
-        emerald: 'Emerald Craft'
-      };
-      showToast(`✓ Color theme: ${names[themeName] || themeName}`);
+    const displayName = THEME_NAMES[themeName] || themeName;
+    if (el.navThemeName) {
+      el.navThemeName.textContent = displayName;
     }
+
+    if (showToastMsg) {
+      showToast(`✓ Color theme: ${displayName}`);
+    }
+  }
+
+  // ==========================================================================
+  // NAVIGATION DRAWER CONTROLLER (Hamburger Menu)
+  // ==========================================================================
+
+  function openNavDrawer() {
+    if (!el.navDrawerOverlay) return;
+    renderHeaderAndStats();
+    el.navDrawerOverlay.classList.add('active');
+    el.navDrawerOverlay.setAttribute('aria-hidden', 'false');
+    if (el.btnOpenNavMenu) {
+      el.btnOpenNavMenu.setAttribute('aria-expanded', 'true');
+    }
+    document.body.style.overflow = 'hidden';
+
+    if (el.btnCloseNavDrawer) {
+      el.btnCloseNavDrawer.focus({ preventScroll: true });
+    }
+  }
+
+  function closeNavDrawer({ restoreFocus = true, unlockScroll = true } = {}) {
+    if (!el.navDrawerOverlay) return;
+    el.navDrawerOverlay.classList.remove('active');
+    el.navDrawerOverlay.setAttribute('aria-hidden', 'true');
+    if (el.navDrawer) {
+      el.navDrawer.classList.remove('is-dragging');
+      el.navDrawer.style.transform = '';
+    }
+    if (el.btnOpenNavMenu) {
+      el.btnOpenNavMenu.setAttribute('aria-expanded', 'false');
+    }
+
+    const hasOpenPopup = !!document.querySelector('.popup-overlay.active');
+    if (unlockScroll && !hasOpenPopup) {
+      document.body.style.overflow = '';
+    }
+    if (restoreFocus && el.btnOpenNavMenu) {
+      el.btnOpenNavMenu.focus({ preventScroll: true });
+    }
+  }
+
+  function runNavAction(actionFn) {
+    closeNavDrawer({ restoreFocus: false, unlockScroll: false });
+    if (typeof actionFn === 'function') {
+      actionFn();
+    }
+  }
+
+  function bindNavDrawerGestures() {
+    if (!el.navDrawer) return;
+    let startX = 0;
+    let startY = 0;
+    let startTime = 0;
+    let currentDx = 0;
+    let lockedAxis = null;
+    let isTouchActive = false;
+
+    el.navDrawer.addEventListener('touchstart', (e) => {
+      if (!el.navDrawerOverlay || !el.navDrawerOverlay.classList.contains('active')) return;
+      if (e.touches.length !== 1) {
+        isTouchActive = false;
+        return;
+      }
+      isTouchActive = true;
+      lockedAxis = null;
+      currentDx = 0;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      startTime = Date.now();
+    }, { passive: true });
+
+    el.navDrawer.addEventListener('touchmove', (e) => {
+      if (!isTouchActive || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
+
+      if (!lockedAxis) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        lockedAxis = (Math.abs(dx) > Math.abs(dy) && dx > 0) ? 'x' : 'y';
+        if (lockedAxis === 'x') {
+          el.navDrawer.classList.add('is-dragging');
+        }
+      }
+
+      if (lockedAxis === 'x') {
+        currentDx = Math.max(0, dx);
+        el.navDrawer.style.transform = `translateX(${currentDx}px)`;
+      }
+    }, { passive: true });
+
+    const finishDrag = () => {
+      if (!isTouchActive) return;
+      isTouchActive = false;
+      el.navDrawer.classList.remove('is-dragging');
+
+      if (lockedAxis === 'x') {
+        const elapsed = Math.max(1, Date.now() - startTime);
+        const velocity = currentDx / elapsed;
+        if (currentDx >= 80 || velocity > 0.11) {
+          closeNavDrawer({ restoreFocus: false });
+          return;
+        }
+      }
+      el.navDrawer.style.transform = '';
+      lockedAxis = null;
+      currentDx = 0;
+    };
+
+    el.navDrawer.addEventListener('touchend', finishDrag, { passive: true });
+    el.navDrawer.addEventListener('touchcancel', finishDrag, { passive: true });
   }
 
   // ==========================================================================
@@ -443,6 +582,9 @@
 
   function openPopup(modalElement) {
     if (!modalElement) return;
+    if (el.navDrawerOverlay && el.navDrawerOverlay.classList.contains('active')) {
+      closeNavDrawer({ restoreFocus: false, unlockScroll: false });
+    }
     modalElement.classList.add('active');
     document.body.style.overflow = 'hidden';
 
@@ -456,13 +598,32 @@
   function closePopup(modalElement) {
     if (!modalElement) return;
     modalElement.classList.remove('active');
-    document.body.style.overflow = '';
+    const sheet = modalElement.querySelector('.popup-sheet');
+    if (sheet) {
+      sheet.classList.remove('is-dragging');
+      sheet.style.transform = '';
+    }
+    const hasOpenPopup = !!document.querySelector('.popup-overlay.active');
+    const hasOpenDrawer = el.navDrawerOverlay && el.navDrawerOverlay.classList.contains('active');
+    if (!hasOpenPopup && !hasOpenDrawer) {
+      document.body.style.overflow = '';
+    }
     closeDimUnitDropdown();
   }
 
   function closeAllPopups() {
-    document.querySelectorAll('.popup-overlay').forEach(p => p.classList.remove('active'));
-    document.body.style.overflow = '';
+    document.querySelectorAll('.popup-overlay').forEach(p => {
+      p.classList.remove('active');
+      const sheet = p.querySelector('.popup-sheet');
+      if (sheet) {
+        sheet.classList.remove('is-dragging');
+        sheet.style.transform = '';
+      }
+    });
+    const hasOpenDrawer = el.navDrawerOverlay && el.navDrawerOverlay.classList.contains('active');
+    if (!hasOpenDrawer) {
+      document.body.style.overflow = '';
+    }
     closeDimUnitDropdown();
   }
 
@@ -482,8 +643,15 @@
   function renderHeaderAndStats() {
     if (!currentProject) return;
 
-    if (el.btnOpenProjects) {
-      el.btnOpenProjects.title = currentProject.title ? `Sheets: ${currentProject.title}` : 'Sheets';
+    const sheetTitle = currentProject.title || 'New Measurement Sheet';
+    if (el.headerSheetTitle) {
+      el.headerSheetTitle.textContent = sheetTitle;
+    }
+    if (el.navActiveSheetName) {
+      el.navActiveSheetName.textContent = sheetTitle;
+    }
+    if (el.navSheetsCountBadge) {
+      el.navSheetsCountBadge.textContent = String(projects.length);
     }
 
     // Visual Sketch Dot Indicator
@@ -491,10 +659,21 @@
     if (el.sketchBadgeDot) {
       el.sketchBadgeDot.style.display = hasSketch ? 'block' : 'none';
     }
+    if (el.headerSketchDot) {
+      el.headerSketchDot.style.display = hasSketch ? 'block' : 'none';
+    }
+    if (el.navSketchDesc) {
+      el.navSketchDesc.textContent = hasSketch ? 'Diagram saved with sheet' : 'Draw or annotate photo';
+    }
 
     // Calculate Summary Stats
     const items = currentProject.items || [];
     const totalCount = items.length;
+    const verifiedCount = items.filter(i => i.verified).length;
+    if (el.navDrawerStats) {
+      const baseCountText = `${totalCount} item${totalCount === 1 ? '' : 's'}`;
+      el.navDrawerStats.textContent = verifiedCount > 0 ? `${baseCountText} • ${verifiedCount} verified` : baseCountText;
+    }
     if (el.statItemCount) el.statItemCount.textContent = totalCount;
 
     // Detect primary unit
@@ -680,7 +859,13 @@
       console.warn('Failed to save kbd mode:', e);
     }
 
-    // Sync segmented toggle buttons
+    // Sync segmented toggle buttons & helper strip order
+    if (el.dimSectionCard) {
+      el.dimSectionCard.dataset.kbdMode = currentKbdMode;
+    }
+    if (el.quickValueHelpers) {
+      el.quickValueHelpers.scrollLeft = 0;
+    }
     const chips = document.querySelectorAll('.dim-kbd-chip');
     chips.forEach(chip => {
       const isCurrent = chip.dataset.mode === currentKbdMode;
@@ -845,10 +1030,29 @@
   // MEASUREMENT LIST & REORDERING
   // ==========================================================================
 
+  function setStatusFilter(nextStatus) {
+    statusFilter = (nextStatus === 'verified') ? 'verified' : 'all';
+    if (el.searchStatusFilter) {
+      el.searchStatusFilter.querySelectorAll('.search-status-chip').forEach(chip => {
+        const isCurrent = chip.dataset.status === statusFilter;
+        chip.classList.toggle('active', isCurrent);
+        chip.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+      });
+    }
+  }
+
+  function resetSearchFilters() {
+    searchQuery = '';
+    if (el.searchInput) el.searchInput.value = '';
+    if (el.btnClearSearch) el.btnClearSearch.classList.remove('visible');
+    setStatusFilter('all');
+  }
+
   function getFilteredItems() {
     if (!currentProject) return [];
     const items = currentProject.items || [];
     return items.filter(item => {
+      if (statusFilter === 'verified' && !item.verified) return false;
       if (!searchQuery) return true;
       const q = searchQuery.toLowerCase();
       const labelMatch = (item.label || '').toLowerCase().includes(q);
@@ -998,10 +1202,12 @@
       return;
     }
 
-    // If project has items, but current search returned zero matches
+    // If project has items, but current search/status filter returned zero matches
     if (filtered.length === 0) {
       el.emptyState.style.display = 'none';
-      const filterDesc = `search query "${escapeHtml(searchQuery)}"`;
+      const filterDesc = searchQuery
+        ? `search query "${escapeHtml(searchQuery)}"`
+        : 'the Verified filter';
       el.measurementList.innerHTML = `
         <div class="empty-filter-state">
           <div class="empty-filter-icon">
@@ -1013,16 +1219,14 @@
           <div class="empty-filter-title">No matching measurements</div>
           <div class="empty-filter-desc">No measurements match ${filterDesc}</div>
           <button type="button" class="btn btn-secondary btn-sm" id="btnResetFilter" style="margin-top: 8px; cursor: pointer;">
-            Clear Search
+            Clear Filter
           </button>
         </div>
       `;
       const btnReset = el.measurementList.querySelector('#btnResetFilter');
       if (btnReset) {
         btnReset.onclick = () => {
-          searchQuery = '';
-          el.searchInput.value = '';
-          el.btnClearSearch.style.display = 'none';
+          resetSearchFilters();
           renderAll();
         };
       }
@@ -1181,11 +1385,31 @@
     updateCompositeCalc();
   }
 
+  function syncActiveDimHighlight() {
+    const pairs = [
+      { input: el.inputDimL, col: el.colDimL },
+      { input: el.inputDimW, col: el.colDimW },
+      { input: el.inputDimH, col: el.colDimH }
+    ];
+    const activeTarget = lastActiveDimInput || el.inputDimL;
+    pairs.forEach(({ input, col }) => {
+      if (!col || !input) return;
+      col.classList.toggle('is-active', activeTarget === input);
+      col.classList.toggle('has-value', input.value.trim().length > 0);
+    });
+    if (el.dimModePill) {
+      el.dimModePill.textContent = (activeDimMode || '1d').toUpperCase();
+    }
+  }
+
   function updateCompositeCalc() {
     const unit = (el.selectItemUnit && el.selectItemUnit.value) ? el.selectItemUnit.value : 'cm';
-    const l = parseFractionOrDecimal(el.inputDimL ? el.inputDimL.value : '', unit) || 0;
-    const w = parseFractionOrDecimal(el.inputDimW ? el.inputDimW.value : '', unit) || 0;
-    const h = parseFractionOrDecimal(el.inputDimH ? el.inputDimH.value : '', unit) || 0;
+    const rawL = el.inputDimL ? el.inputDimL.value.trim() : '';
+    const rawW = el.inputDimW ? el.inputDimW.value.trim() : '';
+    const rawH = el.inputDimH ? el.inputDimH.value.trim() : '';
+    const l = parseFractionOrDecimal(rawL, unit) || 0;
+    const w = parseFractionOrDecimal(rawW, unit) || 0;
+    const h = parseFractionOrDecimal(rawH, unit) || 0;
 
     if (!el.compositeCalcBadge) return;
 
@@ -1212,8 +1436,17 @@
       el.compositeCalcBadge.style.display = 'block';
     } else {
       activeDimMode = '1d';
-      el.compositeCalcBadge.style.display = 'none';
+      const singleRaw = rawL || rawW || rawH;
+      if (singleRaw && window.CADParser && window.CADParser.isUnresolvedMathExpression(singleRaw)) {
+        const resolved = window.CADParser.resolveExpressionString(singleRaw, unit);
+        el.compositeCalcBadge.textContent = `= ${resolved} ${unit}`;
+        el.compositeCalcBadge.style.display = 'block';
+      } else {
+        el.compositeCalcBadge.style.display = 'none';
+      }
     }
+
+    syncActiveDimHighlight();
   }
 
   function updateVerifiedCheckboxUI() {
@@ -1240,7 +1473,11 @@
 
   function openAddMeasurementModal() {
     activeEditingItemId = null;
-    el.measurementModalTitle.querySelector('span').textContent = 'Add Measurement';
+    if (el.measurementModalTitleText) {
+      el.measurementModalTitleText.textContent = 'Add Measurement';
+    } else if (el.measurementModalTitle) {
+      el.measurementModalTitle.querySelector('span:last-child').textContent = 'Add Measurement';
+    }
     el.btnDeleteMeasurement.style.display = 'none';
     el.btnSaveAndNext.style.display = 'inline-flex';
 
@@ -1267,13 +1504,18 @@
     lastSelectedUnit = el.selectItemUnit.value;
     syncUnitDisplay();
     applyKbdMode(currentKbdMode, false);
+    syncActiveDimHighlight();
 
     openPopup(el.popupMeasurement);
   }
 
   function openEditMeasurementModal(item) {
     activeEditingItemId = item.id;
-    el.measurementModalTitle.querySelector('span').textContent = 'Edit Measurement';
+    if (el.measurementModalTitleText) {
+      el.measurementModalTitleText.textContent = 'Edit';
+    } else if (el.measurementModalTitle) {
+      el.measurementModalTitle.querySelector('span:last-child').textContent = 'Edit';
+    }
     el.btnDeleteMeasurement.style.display = 'inline-flex';
     el.btnSaveAndNext.style.display = 'none';
 
@@ -1499,6 +1741,9 @@
         if (el.checkVerified) el.checkVerified.checked = false;
         updateVerifiedCheckboxUI();
         if (el.compositeCalcBadge) el.compositeCalcBadge.style.display = 'none';
+        activeDimMode = '1d';
+        lastActiveDimInput = el.inputDimL;
+        syncActiveDimHighlight();
         el.inputItemLabel.focus();
       } else {
         closePopup(el.popupMeasurement);
@@ -1714,8 +1959,7 @@
     const found = projects.find(p => p.id === projectId);
     if (found) {
       currentProject = found;
-      searchQuery = '';
-      el.searchInput.value = '';
+      resetSearchFilters();
       saveData();
       renderAll();
       closePopup(el.popupProjects);
@@ -1733,8 +1977,7 @@
     };
     projects.unshift(newProj);
     currentProject = newProj;
-    searchQuery = '';
-    el.searchInput.value = '';
+    resetSearchFilters();
     saveData();
     renderAll();
     showToast(`✓ Created sheet: ${newProj.title}`);
@@ -1861,10 +2104,14 @@
   }
 
   function openSketchModal() {
+    const hasSketch = !!(currentProject && currentProject.sketchData);
+    if (el.btnRemoveSketch) {
+      el.btnRemoveSketch.style.display = hasSketch ? 'inline-flex' : 'none';
+    }
     openPopup(el.popupSketch);
     setTimeout(() => {
       sketchPad.initCanvasSize();
-      if (currentProject && currentProject.sketchData) {
+      if (hasSketch) {
         sketchPad.loadFromDataURL(currentProject.sketchData);
         el.sketchStatusLabel.textContent = 'Diagram saved with sheet';
       } else {
@@ -1893,12 +2140,50 @@
     document.querySelectorAll('.pdf-checkbox-chip').forEach(syncCheckboxChip);
   }
 
+  let pdfTextSize = 'normal';
+  try {
+    const savedPdfSize = localStorage.getItem('sizenotes_pdf_size');
+    if (savedPdfSize === 'compact' || savedPdfSize === 'normal' || savedPdfSize === 'large') {
+      pdfTextSize = savedPdfSize;
+    }
+  } catch {}
+  let pdfPreviewZoom100 = false;
+
+  function syncPdfSizeButtons() {
+    if (!el.pdfTextSizeGroup) return;
+    el.pdfTextSizeGroup.querySelectorAll('.pdf-size-btn').forEach((btn) => {
+      const active = btn.dataset.pdfSize === pdfTextSize;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+  }
+
+  function syncPdfZoomButton() {
+    if (!el.btnZoomPreview) return;
+    el.btnZoomPreview.classList.toggle('is-active', pdfPreviewZoom100);
+    el.btnZoomPreview.setAttribute('aria-pressed', pdfPreviewZoom100 ? 'true' : 'false');
+    const span = el.btnZoomPreview.querySelector('span');
+    if (span) span.textContent = pdfPreviewZoom100 ? 'Fit' : '100%';
+  }
+
   function openPdfModal() {
     if (!currentProject) return;
     const projTitle = (currentProject.title || '').trim();
     el.pdfTitleInput.value = (projTitle && projTitle !== 'New Measurement Sheet') ? projTitle.toUpperCase() : 'SIZE SHEET';
     if (el.brandingDetails) {
       el.brandingDetails.open = !!(companyBranding.name || companyBranding.contact || companyBranding.logo);
+    }
+    pdfPreviewZoom100 = false;
+    syncPdfZoomButton();
+    syncPdfSizeButtons();
+    if (el.pdfPreviewCol) {
+      el.pdfPreviewCol.classList.remove('is-expanded');
+    }
+    if (el.btnExpandPreview) {
+      el.btnExpandPreview.classList.remove('is-active');
+      el.btnExpandPreview.setAttribute('aria-pressed', 'false');
+      const span = el.btnExpandPreview.querySelector('span');
+      if (span) span.textContent = 'Expand';
     }
     const items = currentProject.items || [];
     if (el.pdfIncludeSketch) {
@@ -1914,6 +2199,34 @@
     syncAllCheckboxChips();
     updatePdfPreview();
     openPopup(el.popupPdf);
+    requestAnimationFrame(() => fitPdfPreviewScale());
+  }
+
+  function fitPdfPreviewScale() {
+    if (!el.pdfLivePreview) return;
+    const viewport = el.pdfLivePreview.querySelector('.pdf-paper-viewport');
+    const scaler = el.pdfLivePreview.querySelector('.pdf-paper-scaler');
+    if (!viewport || !scaler) return;
+
+    const canonicalW = 595;
+    let scale = 1;
+    if (pdfPreviewZoom100) {
+      el.pdfLivePreview.classList.add('is-zoomed');
+      scale = 1;
+    } else {
+      el.pdfLivePreview.classList.remove('is-zoomed');
+      const cs = window.getComputedStyle(el.pdfLivePreview);
+      const padX = parseFloat(cs.paddingLeft || '0') + parseFloat(cs.paddingRight || '0');
+      const availW = el.pdfLivePreview.clientWidth - padX;
+      if (availW <= 20) return;
+      scale = Math.max(0.32, Math.min(1, availW / canonicalW));
+    }
+
+    scaler.style.transform = `scale(${scale.toFixed(4)})`;
+
+    const contentH = scaler.scrollHeight || 842;
+    viewport.style.width = `${Math.round(canonicalW * scale)}px`;
+    viewport.style.height = `${Math.ceil(contentH * scale)}px`;
   }
 
   function getPdfExportOptions() {
@@ -1925,13 +2238,16 @@
       title: el.pdfTitleInput.value || 'SIZE SHEET',
       includeSketch: el.pdfIncludeSketch ? el.pdfIncludeSketch.checked : false,
       includeSignature: el.pdfIncludeSign ? el.pdfIncludeSign.checked : false,
-      compact: true,
+      textSize: pdfTextSize,
+      compact: pdfTextSize === 'compact',
       includeArea: incArea,
       includeVolume: incVolume,
       includeAreaVolume: incArea || incVolume,
       includeNotes: incNotes,
       onlyVerified: onlyVerified,
       commonUnit: el.pdfCommonUnit ? el.pdfCommonUnit.value : '',
+      areaUnit: el.pdfAreaUnit ? el.pdfAreaUnit.value : '',
+      volumeUnit: el.pdfVolumeUnit ? el.pdfVolumeUnit.value : '',
       companyName: companyBranding.name || '',
       companyContact: companyBranding.contact || '',
       companyLogo: companyBranding.logo || null
@@ -1950,8 +2266,25 @@
       options
     );
 
-    // Render directly into preview box for full native scrolling
-    el.pdfLivePreview.innerHTML = sheetHtml;
+    if (el.printContainer) {
+      el.printContainer.innerHTML = sheetHtml;
+    }
+
+    el.pdfLivePreview.innerHTML = `<div class="pdf-paper-viewport"><div class="pdf-paper-scaler">${sheetHtml}</div></div>`;
+
+    fitPdfPreviewScale();
+    requestAnimationFrame(() => fitPdfPreviewScale());
+    el.pdfLivePreview.querySelectorAll('img').forEach((img) => {
+      if (!img.complete) {
+        img.addEventListener('load', () => fitPdfPreviewScale(), { once: true });
+      }
+    });
+  }
+
+  function printCurrentSheet() {
+    if (!currentProject) return;
+    updatePdfPreview();
+    window.print();
   }
 
   function downloadPdfFile() {
@@ -2048,15 +2381,16 @@
     items.forEach((item, idx) => {
       const num = String(idx + 1).padStart(2, '0');
       const v = item.verified ? ' [✓]' : '';
-      const display = window.PDFGenerator.getDisplayItem(item, commonUnit);
+      const display = window.PDFGenerator.getDisplayItem(item, commonUnit, opts.areaUnit || '', opts.volumeUnit || '');
       const u = display.unit || item.unit || '';
       const au = display.areaUnit || (u ? `${u}²` : 'unit²');
+      const vu = display.volumeUnit || (u ? `${u}³` : 'unit³');
 
       if (display.area !== null) {
         areaByUnit[au] = (areaByUnit[au] || 0) + display.area;
       }
       if (display.volume !== null) {
-        volByUnit[u] = (volByUnit[u] || 0) + display.volume;
+        volByUnit[vu] = (volByUnit[vu] || 0) + display.volume;
       }
 
       let extra = '';
@@ -2065,7 +2399,8 @@
         extra += ` [Area: ${areaFmt} ${au}]`;
       }
       if (opts.includeVolume && display.volume !== null) {
-        extra += ` [Vol: ${window.PDFGenerator.formatNumber(display.volume)} ${u}³]`;
+        const volFmt = window.PDFGenerator.formatVolumeNumber ? window.PDFGenerator.formatVolumeNumber(display.volume) : window.PDFGenerator.formatNumber(display.volume);
+        extra += ` [Vol: ${volFmt} ${vu}]`;
       }
 
       const printVal = (window.PDFGenerator && window.PDFGenerator.formatPrintValueText)
@@ -2087,7 +2422,10 @@
       if (aTotals.length > 0) text += `Total Area: ${aTotals.join(', ')}\n`;
     }
     if (opts.includeVolume) {
-      const vTotals = Object.entries(volByUnit).map(([u, val]) => `${window.PDFGenerator.formatNumber(val)} ${u}³`);
+      const vTotals = Object.entries(volByUnit).map(([u, val]) => {
+        const volFmt = window.PDFGenerator.formatVolumeNumber ? window.PDFGenerator.formatVolumeNumber(val) : window.PDFGenerator.formatNumber(val);
+        return `${volFmt} ${u}`;
+      });
       if (vTotals.length > 0) text += `Total Volume: ${vTotals.join(', ')}\n`;
     }
 
@@ -2435,17 +2773,54 @@
     };
 
     const calculateGeometry = () => {
-      const l = parseFractionOrDecimal(el.calcL.value) || 0;
-      const w = parseFractionOrDecimal(el.calcW.value) || 0;
-      const h = parseFractionOrDecimal(el.calcH.value) || 0;
+      const inUnit = el.calcInputUnit ? el.calcInputUnit.value : 'cm';
+      const l = parseFractionOrDecimal(el.calcL.value, inUnit) || 0;
+      const w = parseFractionOrDecimal(el.calcW.value, inUnit) || 0;
+      const h = parseFractionOrDecimal(el.calcH.value, inUnit) || 0;
 
-      const area = l * w;
-      const perim = 2 * (l + w);
-      const vol = l * w * h;
+      const rawArea = l * w;
+      const perim = (l > 0 || w > 0) ? 2 * (l + w) : 0;
+      const rawVol = l * w * h;
 
-      el.calcAreaVal.textContent = (Math.round(area * 100) / 100).toLocaleString();
+      const areaTarget = el.calcAreaUnit ? el.calcAreaUnit.value : '';
+      const volTarget = el.calcVolUnit ? el.calcVolUnit.value : '';
+
+      if (el.calcAreaUnit && el.calcAreaUnit.options[0]) {
+        el.calcAreaUnit.options[0].textContent = `Auto (${inUnit}²)`;
+      }
+      if (el.calcVolUnit && el.calcVolUnit.options[0]) {
+        el.calcVolUnit.options[0].textContent = `Auto (${inUnit}³)`;
+      }
+      if (el.calcPerimUnit) {
+        el.calcPerimUnit.textContent = inUnit;
+      }
+
+      const displayArea = (areaTarget && window.PDFGenerator)
+        ? window.PDFGenerator.convertArea(rawArea, inUnit, areaTarget)
+        : rawArea;
+      const displayVol = (volTarget && window.PDFGenerator)
+        ? window.PDFGenerator.convertVolume(rawVol, inUnit, volTarget)
+        : rawVol;
+
+      el.calcAreaVal.textContent = (window.PDFGenerator && window.PDFGenerator.formatAreaNumber)
+        ? window.PDFGenerator.formatAreaNumber(displayArea)
+        : (Math.round(displayArea * 100) / 100).toLocaleString();
       el.calcPerimVal.textContent = (Math.round(perim * 100) / 100).toLocaleString();
-      el.calcVolVal.textContent = (Math.round(vol * 100) / 100).toLocaleString();
+      el.calcVolVal.textContent = (window.PDFGenerator && window.PDFGenerator.formatVolumeNumber)
+        ? window.PDFGenerator.formatVolumeNumber(displayVol)
+        : (Math.round(displayVol * 100) / 100).toLocaleString();
+    };
+
+    const copyCalcValue = async (valText) => {
+      if (!valText) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(valText);
+        }
+        showToast(`✓ Copied: ${valText}`);
+      } catch (err) {
+        showToast(`Result: ${valText}`);
+      }
     };
 
     el.convFromVal.addEventListener('input', convert);
@@ -2462,6 +2837,35 @@
     el.calcL.addEventListener('input', calculateGeometry);
     el.calcW.addEventListener('input', calculateGeometry);
     el.calcH.addEventListener('input', calculateGeometry);
+    if (el.calcInputUnit) el.calcInputUnit.addEventListener('change', calculateGeometry);
+    if (el.calcAreaUnit) el.calcAreaUnit.addEventListener('change', calculateGeometry);
+    if (el.calcVolUnit) el.calcVolUnit.addEventListener('change', calculateGeometry);
+
+    if (el.calcAreaVal) {
+      el.calcAreaVal.addEventListener('click', () => {
+        const u = (el.calcAreaUnit && el.calcAreaUnit.value) || `${el.calcInputUnit ? el.calcInputUnit.value : 'cm'}²`;
+        copyCalcValue(`${el.calcAreaVal.textContent} ${u}`);
+      });
+    }
+    if (el.calcPerimVal) {
+      el.calcPerimVal.addEventListener('click', () => {
+        const u = el.calcInputUnit ? el.calcInputUnit.value : 'cm';
+        copyCalcValue(`${el.calcPerimVal.textContent} ${u}`);
+      });
+    }
+    if (el.calcVolVal) {
+      el.calcVolVal.addEventListener('click', () => {
+        const u = (el.calcVolUnit && el.calcVolUnit.value) || `${el.calcInputUnit ? el.calcInputUnit.value : 'cm'}³`;
+        copyCalcValue(`${el.calcVolVal.textContent} ${u}`);
+      });
+    }
+
+    if (el.convToVal) {
+      el.convToVal.addEventListener('click', () => {
+        const valText = `${el.convToVal.value} ${el.convToUnit.value}`.trim();
+        copyCalcValue(valText);
+      });
+    }
 
     if (el.btnBatchConvertUnits) {
       el.btnBatchConvertUnits.addEventListener('click', () => {
@@ -2500,25 +2904,62 @@
   // ==========================================================================
 
   function bindGlobalListeners() {
-    // Popup triggers
-    el.btnOpenAddMeasurement.addEventListener('click', openAddMeasurementModal);
-    el.btnEmptyAdd.addEventListener('click', openAddMeasurementModal);
-    
-    el.btnOpenProjects.addEventListener('click', () => openProjectsModal());
-    if (el.btnOpenSketch) {
-      el.btnOpenSketch.addEventListener('click', openSketchModal);
+    // Hamburger navigation drawer triggers
+    if (el.btnOpenNavMenu) {
+      el.btnOpenNavMenu.addEventListener('click', () => {
+        const isOpen = el.navDrawerOverlay && el.navDrawerOverlay.classList.contains('active');
+        if (isOpen) {
+          closeNavDrawer();
+        } else {
+          openNavDrawer();
+        }
+      });
     }
-    el.btnBottomSketch.addEventListener('click', openSketchModal);
-    
-    el.btnOpenTemplates.addEventListener('click', openTemplatesModal);
-    el.btnEmptyTemplate.addEventListener('click', openTemplatesModal);
-    
-    el.btnOpenConverter.addEventListener('click', () => openPopup(el.popupConverter));
-    
-    if (el.btnOpenPdf) {
-      el.btnOpenPdf.addEventListener('click', openPdfModal);
+    if (el.btnCloseNavDrawer) {
+      el.btnCloseNavDrawer.addEventListener('click', () => closeNavDrawer());
     }
-    el.btnBottomPdf.addEventListener('click', openPdfModal);
+    if (el.navDrawerOverlay) {
+      el.navDrawerOverlay.addEventListener('click', (e) => {
+        if (e.target === el.navDrawerOverlay) {
+          closeNavDrawer();
+        }
+      });
+    }
+    bindNavDrawerGestures();
+
+    // Drawer navigation items (combined top + footer actions)
+    if (el.navBtnAddMeasurement) {
+      el.navBtnAddMeasurement.addEventListener('click', () => runNavAction(openAddMeasurementModal));
+    }
+    if (el.navBtnProjects) {
+      el.navBtnProjects.addEventListener('click', () => runNavAction(() => openProjectsModal()));
+    }
+    if (el.navBtnSketch) {
+      el.navBtnSketch.addEventListener('click', () => runNavAction(openSketchModal));
+    }
+    if (el.navBtnPdf) {
+      el.navBtnPdf.addEventListener('click', () => runNavAction(openPdfModal));
+    }
+    if (el.navBtnTemplates) {
+      el.navBtnTemplates.addEventListener('click', () => runNavAction(openTemplatesModal));
+    }
+    if (el.navBtnConverter) {
+      el.navBtnConverter.addEventListener('click', () => runNavAction(() => openPopup(el.popupConverter)));
+    }
+    if (el.navBtnTheme) {
+      el.navBtnTheme.addEventListener('click', () => runNavAction(() => openPopup(el.popupTheme)));
+    }
+
+    // Primary Add triggers (FAB & Empty state)
+    if (el.btnOpenAddMeasurement) {
+      el.btnOpenAddMeasurement.addEventListener('click', openAddMeasurementModal);
+    }
+    if (el.btnEmptyAdd) {
+      el.btnEmptyAdd.addEventListener('click', openAddMeasurementModal);
+    }
+    if (el.btnEmptyTemplate) {
+      el.btnEmptyTemplate.addEventListener('click', openTemplatesModal);
+    }
 
     // Dimension Mode Tabs (1D, 2D, 3D)
     if (el.dimModeTabs) {
@@ -2616,8 +3057,18 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && dimUnitDropdown && dimUnitDropdown.classList.contains('open')) {
+      if (e.key !== 'Escape') return;
+      if (dimUnitDropdown && dimUnitDropdown.classList.contains('open')) {
         closeDimUnitDropdown();
+        return;
+      }
+      const activePopup = document.querySelector('.popup-overlay.active');
+      if (activePopup) {
+        closePopup(activePopup);
+        return;
+      }
+      if (el.navDrawerOverlay && el.navDrawerOverlay.classList.contains('active')) {
+        closeNavDrawer();
       }
     });
 
@@ -2757,6 +3208,17 @@
       renderMeasurementList();
     });
 
+    if (el.searchStatusFilter) {
+      el.searchStatusFilter.querySelectorAll('.search-status-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const nextStatus = chip.dataset.status || 'all';
+          if (nextStatus === statusFilter) return;
+          setStatusFilter(nextStatus);
+          renderMeasurementList();
+        });
+      });
+    }
+
     // Measurement save buttons
     el.btnSaveMeasurement.addEventListener('click', () => saveCurrentMeasurement(false));
     el.btnSaveAndNext.addEventListener('click', () => saveCurrentMeasurement(true));
@@ -2782,7 +3244,69 @@
       if (!inputEl) return;
       inputEl.addEventListener('focus', () => {
         lastActiveDimInput = inputEl;
+        syncActiveDimHighlight();
       });
+    });
+
+    // Swipe down on mobile modal headers to dismiss bottom sheets
+    document.querySelectorAll('.popup-overlay .popup-header').forEach(headerEl => {
+      const sheetEl = headerEl.closest('.popup-sheet');
+      const overlayEl = headerEl.closest('.popup-overlay');
+      if (!sheetEl || !overlayEl) return;
+
+      let startY = 0;
+      let startX = 0;
+      let startTime = 0;
+      let currentDy = 0;
+      let isSwiping = false;
+      let locked = null;
+
+      headerEl.addEventListener('touchstart', (e) => {
+        if (window.innerWidth >= 768) return;
+        if (e.touches.length !== 1 || e.target.closest('button, a, input')) return;
+        isSwiping = true;
+        locked = null;
+        currentDy = 0;
+        startY = e.touches[0].clientY;
+        startX = e.touches[0].clientX;
+        startTime = Date.now();
+      }, { passive: true });
+
+      headerEl.addEventListener('touchmove', (e) => {
+        if (!isSwiping || e.touches.length !== 1) return;
+        const dy = e.touches[0].clientY - startY;
+        const dx = e.touches[0].clientX - startX;
+        if (!locked) {
+          if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return;
+          locked = (dy > 0 && Math.abs(dy) > Math.abs(dx)) ? 'y' : 'x';
+          if (locked === 'y') sheetEl.classList.add('is-dragging');
+        }
+        if (locked === 'y') {
+          currentDy = Math.max(0, dy);
+          sheetEl.style.transform = `translateY(${currentDy}px)`;
+        }
+      }, { passive: true });
+
+      const finishSheetDrag = () => {
+        if (!isSwiping) return;
+        isSwiping = false;
+        sheetEl.classList.remove('is-dragging');
+        if (locked === 'y') {
+          const elapsed = Math.max(1, Date.now() - startTime);
+          const velocity = currentDy / elapsed;
+          sheetEl.style.transform = '';
+          if (currentDy >= 90 || velocity > 0.11) {
+            closePopup(overlayEl);
+          }
+        } else {
+          sheetEl.style.transform = '';
+        }
+        locked = null;
+        currentDy = 0;
+      };
+
+      headerEl.addEventListener('touchend', finishSheetDrag, { passive: true });
+      headerEl.addEventListener('touchcancel', finishSheetDrag, { passive: true });
     });
 
     function insertAtCursor(input, text) {
@@ -2816,6 +3340,9 @@
 
     // Quick numeric increment / fraction / CAD buttons (shared across L, W, H)
     document.querySelectorAll('.quick-value-helpers button').forEach(btn => {
+      btn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+      });
       btn.addEventListener('click', () => {
         const target = lastActiveDimInput || el.inputDimL || el.inputItemValue;
         if (!target) return;
@@ -2952,6 +3479,24 @@
     if (el.pdfIncludeNotes) el.pdfIncludeNotes.addEventListener('change', updatePdfPreview);
     if (el.pdfOnlyVerified) el.pdfOnlyVerified.addEventListener('change', updatePdfPreview);
     if (el.pdfCommonUnit) el.pdfCommonUnit.addEventListener('change', updatePdfPreview);
+    if (el.pdfAreaUnit) {
+      el.pdfAreaUnit.addEventListener('change', () => {
+        if (el.pdfAreaUnit.value && el.pdfIncludeArea && !el.pdfIncludeArea.checked) {
+          el.pdfIncludeArea.checked = true;
+          syncCheckboxChip(el.pdfIncludeArea.closest('.pdf-checkbox-chip'));
+        }
+        updatePdfPreview();
+      });
+    }
+    if (el.pdfVolumeUnit) {
+      el.pdfVolumeUnit.addEventListener('change', () => {
+        if (el.pdfVolumeUnit.value && el.pdfIncludeVolume && !el.pdfIncludeVolume.checked) {
+          el.pdfIncludeVolume.checked = true;
+          syncCheckboxChip(el.pdfIncludeVolume.closest('.pdf-checkbox-chip'));
+        }
+        updatePdfPreview();
+      });
+    }
 
     // Sync all PDF checkbox chip visual active states on toggle
     document.querySelectorAll('.pdf-checkbox-chip input[type="checkbox"]').forEach(input => {
@@ -2968,11 +3513,39 @@
       el.checkAppendTemplate.addEventListener('change', updateTemplateAppendCheckboxUI);
     }
 
-    // Share & export actions
-    if (el.btnShareSheet) el.btnShareSheet.addEventListener('click', executeShareSheet);
-    el.btnDownloadPdf.addEventListener('click', downloadPdfFile);
-    if (el.btnDownloadCsv) el.btnDownloadCsv.addEventListener('click', downloadCsvFile);
-    el.btnCopyTextSummary.addEventListener('click', () => copyTextSummary());
+    // Share, print & export actions
+    if (el.pdfTextSizeGroup) {
+      el.pdfTextSizeGroup.querySelectorAll('.pdf-size-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextSize = btn.dataset.pdfSize;
+          if (!nextSize || nextSize === pdfTextSize) return;
+          pdfTextSize = nextSize;
+          try { localStorage.setItem('sizenotes_pdf_size', pdfTextSize); } catch {}
+          syncPdfSizeButtons();
+          updatePdfPreview();
+        });
+      });
+    }
+    if (el.btnZoomPreview) {
+      el.btnZoomPreview.addEventListener('click', () => {
+        pdfPreviewZoom100 = !pdfPreviewZoom100;
+        syncPdfZoomButton();
+        requestAnimationFrame(() => fitPdfPreviewScale());
+      });
+    }
+    if (el.btnExpandPreview) {
+      el.btnExpandPreview.addEventListener('click', () => {
+        if (!el.pdfPreviewCol) return;
+        const expanded = el.pdfPreviewCol.classList.toggle('is-expanded');
+        el.btnExpandPreview.classList.toggle('is-active', expanded);
+        el.btnExpandPreview.setAttribute('aria-pressed', expanded ? 'true' : 'false');
+        const span = el.btnExpandPreview.querySelector('span');
+        if (span) span.textContent = expanded ? 'Collapse' : 'Expand';
+        requestAnimationFrame(() => fitPdfPreviewScale());
+      });
+    }
+    if (el.btnPrintSheet) el.btnPrintSheet.addEventListener('click', printCurrentSheet);
+    if (el.btnDownloadPdf) el.btnDownloadPdf.addEventListener('click', downloadPdfFile);
 
     // Export / Import Backup JSON
     el.btnExportData.addEventListener('click', exportBackup);
@@ -2984,23 +3557,40 @@
     if (el.importCsvInputTemplateFooter) el.importCsvInputTemplateFooter.addEventListener('change', handleCsvFileImport);
     if (el.importCsvInputEmpty) el.importCsvInputEmpty.addEventListener('change', handleCsvFileImport);
 
-    // Ensure printable DOM is ready before any print action
-    window.addEventListener('beforeprint', updatePdfPreview);
-
-    // Dynamic single line / line-by-line measurement responsive layout
-    window.addEventListener('resize', () => {
-      adjustMeasurementsColLayout();
+    // Ensure printable DOM is ready before any browser print action
+    window.addEventListener('beforeprint', () => {
+      if (currentProject && el.popupPdf && !el.popupPdf.classList.contains('active')) {
+        const projTitle = (currentProject.title || '').trim();
+        el.pdfTitleInput.value = (projTitle && projTitle !== 'New Measurement Sheet') ? projTitle.toUpperCase() : 'SIZE SHEET';
+      }
+      updatePdfPreview();
     });
 
-    if (window.ResizeObserver && el.measurementList) {
-      let roTimer = null;
-      const ro = new ResizeObserver(() => {
-        if (roTimer) cancelAnimationFrame(roTimer);
-        roTimer = requestAnimationFrame(() => {
-          adjustMeasurementsColLayout();
+    // Dynamic single line / line-by-line measurement responsive layout & PDF preview scaling
+    window.addEventListener('resize', () => {
+      adjustMeasurementsColLayout();
+      if (el.popupPdf && el.popupPdf.classList.contains('active')) {
+        fitPdfPreviewScale();
+      }
+    });
+
+    if (window.ResizeObserver) {
+      if (el.measurementList) {
+        let roTimer = null;
+        const ro = new ResizeObserver(() => {
+          if (roTimer) cancelAnimationFrame(roTimer);
+          roTimer = requestAnimationFrame(() => {
+            adjustMeasurementsColLayout();
+          });
         });
-      });
-      ro.observe(el.measurementList);
+        ro.observe(el.measurementList);
+      }
+      if (el.pdfLivePreview) {
+        const pdfRo = new ResizeObserver(() => {
+          fitPdfPreviewScale();
+        });
+        pdfRo.observe(el.pdfLivePreview);
+      }
     }
   }
 

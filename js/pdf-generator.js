@@ -87,8 +87,22 @@ const PDFGenerator = {
   formatAreaNumber(num) {
     if (num === null || num === undefined || isNaN(num)) return '—';
     if (num > 0 && num < 0.01) {
-      const rounded = Math.round(num * 10000) / 10000;
-      return rounded.toLocaleString('en-US', { maximumFractionDigits: 4 });
+      const decimals = num < 0.0001 ? 6 : 4;
+      const factor = Math.pow(10, decimals);
+      const rounded = Math.round(num * factor) / factor;
+      return rounded.toLocaleString('en-US', { maximumFractionDigits: decimals });
+    }
+    const rounded = Math.round(num * 100) / 100;
+    return rounded.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  },
+
+  formatVolumeNumber(num) {
+    if (num === null || num === undefined || isNaN(num)) return '—';
+    if (num > 0 && num < 0.01) {
+      const decimals = num < 0.0001 ? 6 : 4;
+      const factor = Math.pow(10, decimals);
+      const rounded = Math.round(num * factor) / factor;
+      return rounded.toLocaleString('en-US', { maximumFractionDigits: decimals });
     }
     const rounded = Math.round(num * 100) / 100;
     return rounded.toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -105,6 +119,55 @@ const PDFGenerator = {
     ft: 0.3048,
     "'": 0.3048,
     yd: 0.9144
+  },
+
+  // Area unit factors relative to one square meter.
+  areaFactors: {
+    'mm²': 0.000001,
+    'cm²': 0.0001,
+    'm²': 1,
+    'sq in': 0.0254 * 0.0254,
+    'in²': 0.0254 * 0.0254,
+    'sq ft': 0.3048 * 0.3048,
+    'ft²': 0.3048 * 0.3048,
+    'sq yd': 0.9144 * 0.9144,
+    'yd²': 0.9144 * 0.9144
+  },
+
+  // Volume unit factors relative to one cubic meter.
+  volumeFactors: {
+    'mm³': 0.000000001,
+    'cm³': 0.000001,
+    'm³': 1,
+    L: 0.001,
+    'cu in': Math.pow(0.0254, 3),
+    'in³': Math.pow(0.0254, 3),
+    'cu ft': Math.pow(0.3048, 3),
+    'ft³': Math.pow(0.3048, 3),
+    'cu yd': Math.pow(0.9144, 3),
+    'yd³': Math.pow(0.9144, 3)
+  },
+
+  convertArea(area, fromLinearUnit, targetAreaUnit) {
+    if (area === null || area === undefined || !isFinite(area)) return null;
+    if (!targetAreaUnit || !this.areaFactors[targetAreaUnit]) return area;
+    const fromLin = this.unitFactors[fromLinearUnit];
+    if (fromLin === undefined) return area;
+    const sqMeters = area * fromLin * fromLin;
+    return sqMeters / this.areaFactors[targetAreaUnit];
+  },
+
+  convertVolume(volume, fromLinearUnit, targetVolumeUnit) {
+    if (volume === null || volume === undefined || !isFinite(volume)) return null;
+    if (!targetVolumeUnit || !this.volumeFactors[targetVolumeUnit]) return volume;
+    const fromLin = this.unitFactors[fromLinearUnit];
+    if (fromLin === undefined) return volume;
+    const cuMeters = volume * fromLin * fromLin * fromLin;
+    return cuMeters / this.volumeFactors[targetVolumeUnit];
+  },
+
+  formatPdfSafeUnit(unitStr) {
+    return String(unitStr || '').replace(/²/g, '2').replace(/³/g, '3');
   },
 
   unitDecimals: { mm: 1, cm: 2, m: 4, in: 3, '"': 3, ft: 4, "'": 4, yd: 4 },
@@ -269,9 +332,9 @@ const PDFGenerator = {
     return parts.map(p => `${p.prefix} ${p.value}`).join(' × ');
   },
 
-  // Resolves an item for display in the requested common unit.
-  // Linear, area (unit²), and volume (unit³) all scale together.
-  getDisplayItem(item, commonUnit) {
+  // Resolves an item for display in the requested common linear unit and
+  // optional separate areaUnitFormat / volumeUnitFormat.
+  getDisplayItem(item, commonUnit, areaUnitFormat = '', volumeUnitFormat = '') {
     const geom = this.getItemGeometry(item);
     const fromUnit = item.unit || '';
 
@@ -294,7 +357,24 @@ const PDFGenerator = {
       }
     }
 
-    const areaUnit = displayUnit ? `${displayUnit}²` : (fromUnit ? `${fromUnit}²` : '');
+    const baseLinearUnit = fromUnit || displayUnit;
+    let areaUnit = displayUnit ? `${displayUnit}²` : (fromUnit ? `${fromUnit}²` : '');
+    if (areaUnitFormat && this.areaFactors[areaUnitFormat]) {
+      if (geom.area !== null && this.unitFactors[baseLinearUnit] !== undefined) {
+        displayArea = this.convertArea(geom.area, baseLinearUnit, areaUnitFormat);
+        converted = true;
+      }
+      areaUnit = areaUnitFormat;
+    }
+
+    let volumeUnit = displayUnit ? `${displayUnit}³` : (fromUnit ? `${fromUnit}³` : '');
+    if (volumeUnitFormat && this.volumeFactors[volumeUnitFormat]) {
+      if (geom.volume !== null && this.unitFactors[baseLinearUnit] !== undefined) {
+        displayVolume = this.convertVolume(geom.volume, baseLinearUnit, volumeUnitFormat);
+        converted = true;
+      }
+      volumeUnit = volumeUnitFormat;
+    }
 
     return {
       value: displayValue,
@@ -302,7 +382,7 @@ const PDFGenerator = {
       area: displayArea,
       areaUnit,
       volume: displayVolume,
-      volumeUnit: displayUnit,
+      volumeUnit,
       converted
     };
   },
@@ -353,6 +433,191 @@ const PDFGenerator = {
   },
 
   /**
+   * Builds metadata summary parts shared between HTML print sheet and PDF export
+   */
+  _buildDocMetaParts(filteredItems, opts) {
+    const parts = [`${filteredItems.length} item${filteredItems.length === 1 ? '' : 's'}`];
+    if (opts.onlyVerified) parts.push('Verified Only');
+    if (opts.commonUnit) parts.push(`Units: ${opts.commonUnit}`);
+    if (opts.includeArea && opts.areaUnit) parts.push(`Area: ${opts.areaUnit}`);
+    if (opts.includeVolume && opts.volumeUnit) parts.push(`Vol: ${opts.volumeUnit}`);
+    return parts;
+  },
+
+  /**
+   * Resolves normalized PDF / print typography scale key and point metrics
+   */
+  _resolveTextSize(options = {}) {
+    if (options.textSize === 'compact' || options.textSize === 'normal' || options.textSize === 'large') {
+      return options.textSize;
+    }
+    return 'normal';
+  },
+
+  _estimatePdfTextWidth(str, fontSize, isBold) {
+    if (!str) return 0;
+    let w = 0;
+    const factor = isBold ? 1.04 : 1.0;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      if (ch === 'i' || ch === 'l' || ch === 'I' || ch === '.' || ch === ',' || ch === ':' || ch === ' ') w += 0.28;
+      else if (ch === 'f' || ch === 't' || ch === 'r' || ch === 'j' || ch === '1' || ch === '/') w += 0.34;
+      else if (ch === 'm' || ch === 'w' || ch === 'M' || ch === 'W' || ch === 'x') w += 0.72;
+      else if (ch >= 'A' && ch <= 'Z') w += 0.64;
+      else w += 0.52;
+    }
+    return w * fontSize * factor;
+  },
+
+  _getPdfTypography(textSize) {
+    const scales = {
+      compact: {
+        title: 14, contTitle: 11, meta: 8, company: 10.5, contact: 8.5,
+        th: 8, num: 8.5, label: 9.5, val: 9.5, metric: 8.5, notes: 8.2,
+        sketchTitle: 8, totals: 9, sign: 8, footer: 7.5,
+        rowHeight: 18, noteLineHeight: 10, subLineHeight: 11, sigW: 118, totalLineHeight: 11.5,
+        summaryReserve: 78, headerGap: 25, thHeight: 17, contHeaderGap: 18, minRowY: 58
+      },
+      normal: {
+        title: 17, contTitle: 12.5, meta: 9.5, company: 12, contact: 9.5,
+        th: 9, num: 9.5, label: 11, val: 11, metric: 10, notes: 9.2,
+        sketchTitle: 8.8, totals: 10.5, sign: 9, footer: 8.5,
+        rowHeight: 22.5, noteLineHeight: 11.5, subLineHeight: 13, sigW: 132, totalLineHeight: 13.5,
+        summaryReserve: 88, headerGap: 30, thHeight: 20, contHeaderGap: 20, minRowY: 62
+      },
+      large: {
+        title: 20, contTitle: 14, meta: 10.5, company: 13.5, contact: 10.5,
+        th: 10, num: 10.5, label: 12.5, val: 12.5, metric: 11.2, notes: 10.2,
+        sketchTitle: 9.5, totals: 11.5, sign: 10, footer: 9,
+        rowHeight: 26, noteLineHeight: 13, subLineHeight: 14.5, sigW: 142, totalLineHeight: 15,
+        summaryReserve: 96, headerGap: 34, thHeight: 23, contHeaderGap: 22, minRowY: 66
+      }
+    };
+    return scales[textSize] || scales.normal;
+  },
+
+  /**
+   * Computes dynamic non-overlapping column positions shared between page estimator & PDF builder
+   */
+  _computePdfColumnLayout(items, displayItems, ty, opts) {
+    const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+    const totalTableWidth = 595.28 - 72;
+    const margin = 36;
+    const wNum = opts.textSize === 'large' ? 28 : 26;
+    let maxValW = opts.textSize === 'large' ? 112 : 98;
+    let maxAreaW = 52;
+    let maxVolW = 54;
+
+    items.forEach((item, idx) => {
+      const display = displayItems[idx];
+      const printValText = this.formatPrintValueText(display.value, item.label, display.unit);
+      const valWithUnit = display.unit ? `${printValText} ${display.unit}` : printValText;
+      maxValW = Math.max(maxValW, this._estimatePdfTextWidth(valWithUnit, ty.val, true) + 12);
+      if (opts.incArea && display.area !== null) {
+        const au = this.formatPdfSafeUnit(display.areaUnit || (display.unit ? `${display.unit}2` : 'unit2'));
+        maxAreaW = Math.max(maxAreaW, this._estimatePdfTextWidth(`${this.formatAreaNumber(display.area)} ${au}`, ty.metric, true) + 14);
+      }
+      if (opts.incVol && display.volume !== null) {
+        const vu = this.formatPdfSafeUnit(display.volumeUnit || (display.unit ? `${display.unit}3` : 'unit3'));
+        maxVolW = Math.max(maxVolW, this._estimatePdfTextWidth(`${this.formatVolumeNumber(display.volume)} ${vu}`, ty.metric, true) + 14);
+      }
+    });
+
+    const wArea = opts.incArea ? clamp(maxAreaW, 60, 102) : 0;
+    const wVol = opts.incVol ? clamp(maxVolW, 62, 108) : 0;
+    let wVal = clamp(maxValW, (opts.incArea || opts.incVol) ? 118 : 138, 224);
+    const minLabelAndNotes = opts.incNotes ? 186 : 120;
+    if (wNum + wVal + wArea + wVol > totalTableWidth - minLabelAndNotes) {
+      wVal = Math.max(108, totalTableWidth - wNum - wArea - wVol - minLabelAndNotes);
+    }
+
+    const remW = Math.max(92, totalTableWidth - wNum - wVal - wArea - wVol);
+    let wNotes = 0;
+    let wLabel = remW;
+    if (opts.incNotes) {
+      wNotes = clamp(Math.floor(remW * 0.39), 74, 142);
+      wLabel = remW - wNotes;
+    }
+
+    return {
+      totalTableWidth,
+      wNum,
+      wLabel,
+      wVal,
+      wArea,
+      wVol,
+      wNotes,
+      colX: {
+        label: margin + wNum + 4,
+        valRight: margin + wNum + wLabel + wVal - 4,
+        areaRight: opts.incArea ? (margin + wNum + wLabel + wVal + wArea - 4) : 0,
+        volRight: opts.incVol ? (margin + wNum + wLabel + wVal + wArea + wVol - 4) : 0,
+        notes: opts.incNotes ? (margin + wNum + wLabel + wVal + wArea + wVol + 6) : 0
+      }
+    };
+  },
+
+  /**
+   * Estimates page count using matching geometry/budget as generatePDFBinary
+   */
+  estimatePdfPageCount(project, items = [], options = {}) {
+    const textSize = this._resolveTextSize(options);
+    const ty = this._getPdfTypography(textSize);
+    const onlyVerified = !!options.onlyVerified;
+    const filtered = onlyVerified ? items.filter(i => i.verified) : items;
+    const incSketch = !!(options.includeSketch && project && project.sketchData);
+    const incArea = (options.includeArea !== undefined) ? !!options.includeArea : !!options.includeAreaVolume;
+    const incVol = (options.includeVolume !== undefined) ? !!options.includeVolume : !!options.includeAreaVolume;
+    const incNotes = !!options.includeNotes;
+    const incSign = !!options.includeSignature;
+
+    const displayItems = filtered.map(item => this.getDisplayItem(item, options.commonUnit || '', options.areaUnit || '', options.volumeUnit || ''));
+    const layout = this._computePdfColumnLayout(filtered, displayItems, ty, { textSize, incArea, incVol, incNotes });
+
+    const height = 841.89;
+    const firstPageHasBranding = !!(options.companyName || options.companyLogo);
+    let currentTop = height - 36 - (firstPageHasBranding ? (options.companyContact ? 34 : 26) : 0);
+    let tableY = currentTop - ty.headerGap - ty.thHeight;
+    let pages = 1;
+
+    if (filtered.length === 0) {
+      tableY -= 30;
+    } else {
+      filtered.forEach((item, idx) => {
+        const display = displayItems[idx];
+        const printValText = this.formatPrintValueText(display.value, item.label, display.unit);
+        const valWithUnit = display.unit ? `${printValText} ${display.unit}` : printValText;
+        const valW = this._estimatePdfTextWidth(valWithUnit, ty.val, true);
+        const labelW = this._estimatePdfTextWidth(item.label, ty.label, true);
+        const availInlineW = (layout.colX.valRight - layout.colX.label) - valW - 10;
+        const needsWrapLabel = labelW > availInlineW;
+        const extraNoteLines = (incNotes && item.notes && item.notes.length > 22) ? 1 : 0;
+        const extraH = Math.max(needsWrapLabel ? ty.subLineHeight : 0, extraNoteLines * ty.noteLineHeight);
+        const rh = ty.rowHeight + extraH;
+        if (tableY - rh < ty.minRowY) {
+          pages += 1;
+          currentTop = height - 36;
+          tableY = currentTop - ty.contHeaderGap - ty.thHeight;
+        }
+        tableY -= rh;
+      });
+    }
+
+    const summaryReserve = (incArea || incVol || incSign) ? ty.summaryReserve : 36;
+    if (incSketch) {
+      if (tableY - summaryReserve - 16 < 115) {
+        pages += 1;
+        tableY = height - 62;
+      }
+      tableY = Math.max(summaryReserve + 12, tableY - 140);
+    }
+    if ((incArea || incVol || incSign) && tableY < summaryReserve + 12) {
+      pages += 1;
+    }
+    return pages;
+  },
+
+  /**
    * Builds the HTML DOM structure for the printable sheet (both preview & print)
    */
   renderPrintDOM(project, items, sketchDataUrl, options = {}) {
@@ -363,16 +628,20 @@ const PDFGenerator = {
       date: project.updatedAt ? new Date(project.updatedAt).toLocaleDateString() : new Date().toLocaleDateString(),
       includeSketch: false,
       includeSignature: false,
-      compact: true,
+      compact: false,
+      textSize: 'normal',
       includeArea: false,
       includeVolume: false,
       includeNotes: false,
       onlyVerified: false,
+      areaUnit: '',
+      volumeUnit: '',
       companyName: '',
       companyContact: '',
       companyLogo: null
     };
     const opts = { ...defaultOptions, ...options };
+    opts.textSize = this._resolveTextSize(opts);
     if (opts.includeAreaVolume !== undefined) {
       if (options.includeArea === undefined) opts.includeArea = !!opts.includeAreaVolume;
       if (options.includeVolume === undefined) opts.includeVolume = !!opts.includeAreaVolume;
@@ -388,13 +657,16 @@ const PDFGenerator = {
     }
 
     const commonUnit = opts.commonUnit || '';
-    const displayItems = items.map(item => this.getDisplayItem(item, commonUnit));
+    const areaUnitFormat = opts.areaUnit || '';
+    const volumeUnitFormat = opts.volumeUnit || '';
+    const displayItems = items.map(item => this.getDisplayItem(item, commonUnit, areaUnitFormat, volumeUnitFormat));
+    const metaParts = this._buildDocMetaParts(items, opts);
 
     // Compute totals for area and volume by unit (in the display unit)
     const areaByUnit = {};
     const volByUnit = {};
     displayItems.forEach(display => {
-      const vu = display.volumeUnit || display.unit || 'unit';
+      const vu = display.volumeUnit || (display.unit ? `${display.unit}³` : 'unit³');
       const au = display.areaUnit || (display.unit ? `${display.unit}²` : 'unit²');
       if (display.area !== null) {
         areaByUnit[au] = (areaByUnit[au] || 0) + display.area;
@@ -408,7 +680,7 @@ const PDFGenerator = {
       ([u, val]) => `${this.formatAreaNumber(val)} ${u}`
     );
     const volTotalStrs = Object.entries(volByUnit).map(
-      ([u, val]) => `${this.formatNumber(val)} ${u}³`
+      ([u, val]) => `${this.formatVolumeNumber(val)} ${u}`
     );
 
     let rowsHtml = '';
@@ -425,17 +697,17 @@ const PDFGenerator = {
 
       const volCell = incVolume ? `
         <td class="print-val-cell print-vol-cell">
-          ${display.volume !== null ? `${this.formatNumber(display.volume)} <span class="print-unit-mini">${this.escapeHtml(display.volumeUnit || unit)}³</span>` : '<span class="print-na">—</span>'}
+          ${display.volume !== null ? `${this.formatVolumeNumber(display.volume)} <span class="print-unit-mini">${this.escapeHtml(display.volumeUnit || `${unit}³`)}</span>` : '<span class="print-na">—</span>'}
         </td>
       ` : '';
 
       const notesCell = incNotes ? `
-        <td style="color: #333333; font-size: 7pt;">${this.escapeHtml(item.notes || '—')}</td>
+        <td class="print-notes-cell">${this.escapeHtml(item.notes || '—')}</td>
       ` : '';
 
       rowsHtml += `
         <tr>
-          <td style="text-align: center; color: #333333; font-weight: 600;">${num}</td>
+          <td style="text-align: center; color: #475569; font-weight: 600;">${num}</td>
           <td colspan="2">
             <div class="print-item-val-row">
               <strong class="print-item-name">${this.escapeHtml(item.label)}</strong>
@@ -452,7 +724,7 @@ const PDFGenerator = {
 
     const totalCols = 3 + (incArea ? 1 : 0) + (incVolume ? 1 : 0) + (incNotes ? 1 : 0);
     if (items.length === 0) {
-      rowsHtml = `<tr><td colspan="${totalCols}" style="text-align:center;padding:16px;color:#555555;">${onlyVerified ? 'No verified measurement records found to print' : 'No measurement records added yet'}</td></tr>`;
+      rowsHtml = `<tr><td colspan="${totalCols}" style="text-align:center;padding:18px;color:#64748b;">${onlyVerified ? 'No verified measurement records found to print' : 'No measurement records added yet'}</td></tr>`;
     }
 
     const sketchHtml = (opts.includeSketch && sketchDataUrl) ? `
@@ -476,23 +748,24 @@ const PDFGenerator = {
     let totalsExtraHtml = '';
     if ((incArea && areaTotalStrs.length > 0) || (incVolume && volTotalStrs.length > 0)) {
       totalsExtraHtml = `
-        <div class="print-geom-totals" style="margin-top: 2px; font-weight: 700; display: flex; flex-wrap: wrap; gap: 8px;">
-          ${incArea && areaTotalStrs.length > 0 ? `<span style="color: #000000;">Total Area: ${areaTotalStrs.join(', ')}</span>` : ''}
-          ${incVolume && volTotalStrs.length > 0 ? `<span style="color: #000000;">Total Vol: ${volTotalStrs.join(', ')}</span>` : ''}
+        <div class="print-geom-totals" style="margin-top: 2px; font-weight: 700; display: flex; flex-direction: column; gap: 3px;">
+          ${incArea && areaTotalStrs.length > 0 ? `<span style="color: #0f172a;">Total Area: ${areaTotalStrs.join(', ')}</span>` : ''}
+          ${incVolume && volTotalStrs.length > 0 ? `<span style="color: #0f172a;">Total Vol: ${volTotalStrs.join(', ')}</span>` : ''}
         </div>
       `;
     }
 
     const html = `
-      <div class="print-sheet-frame ${opts.compact !== false ? 'is-compact' : ''}">
+      <div class="print-sheet-frame is-size-${opts.textSize}${opts.textSize === 'compact' ? ' is-compact' : ''}">
         ${companyHeaderHtml}
 
         <div class="print-page-header">
           <div class="print-header-main">
             <div class="print-main-title">${this.escapeHtml(opts.title)}</div>
+            <div class="print-sub-title">${this.escapeHtml(metaParts.join(' · '))}</div>
           </div>
           <div class="print-header-meta">
-            <div class="print-date-tag">Date: ${opts.date}</div>
+            <div class="print-date-tag">Date: ${this.escapeHtml(opts.date)}</div>
           </div>
         </div>
 
@@ -501,12 +774,11 @@ const PDFGenerator = {
             <table class="print-table">
               <thead>
                 <tr>
-                  <th style="width: 26px; text-align: center;">#</th>
-                  <th>Item / Dimension</th>
-                  <th style="width: ${(incArea || incVolume) ? '135px' : '150px'}; text-align: right;">Size</th>
-                  ${incArea ? `<th style="width: 68px; text-align: right;">Area</th>` : ''}
-                  ${incVolume ? `<th style="width: 68px; text-align: right;">Volume</th>` : ''}
-                  ${incNotes ? `<th>Notes / Specs</th>` : ''}
+                  <th style="width: 28px; text-align: center;">#</th>
+                  <th colspan="2"><div class="print-th-split"><span>Item / Dimension</span><span>Size</span></div></th>
+                  ${incArea ? `<th style="text-align: right;">Area</th>` : ''}
+                  ${incVolume ? `<th style="text-align: right;">Volume</th>` : ''}
+                  ${incNotes ? `<th style="text-align: left;">Notes / Specs</th>` : ''}
                 </tr>
               </thead>
               <tbody>
@@ -545,20 +817,20 @@ const PDFGenerator = {
   },
 
   /**
-   * Generates a valid pure-JavaScript PDF 1.4 binary file Blob
+   * Generates a valid multi-page pure-JavaScript PDF 1.4 binary file Blob
    */
   generatePDFBinary(project, items, options = {}) {
     // Basic PDF 1.4 A4 dimensions: 595.28 x 841.89 pt
     const width = 595.28;
     const height = 841.89;
     const margin = 36; // 0.5 inch margin
+    const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
 
     const onlyVerified = !!options.onlyVerified;
     if (onlyVerified) {
       items = items.filter(i => i.verified);
     }
 
-    const lines = [];
     const sanitize = (text) => {
       if (!text) return '';
       let str = String(text);
@@ -604,30 +876,67 @@ const PDFGenerator = {
       return str.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
     };
 
-    lines.push('q');
+    const estimateWidth = (str, fontSize, isBold) => this._estimatePdfTextWidth(str, fontSize, isBold);
 
-    const isCompact = options.compact !== false;
-    const estimateWidth = (str, fontSize, isBold) => {
-      if (!str) return 0;
-      let w = 0;
-      const factor = isBold ? 1.04 : 1.0;
-      for (let i = 0; i < str.length; i++) {
-        const ch = str[i];
-        if (ch === 'i' || ch === 'l' || ch === 'I' || ch === '.' || ch === ',' || ch === ':' || ch === ' ') w += 0.28;
-        else if (ch === 'f' || ch === 't' || ch === 'r' || ch === 'j' || ch === '1' || ch === '/') w += 0.34;
-        else if (ch === 'm' || ch === 'w' || ch === 'M' || ch === 'W' || ch === 'x') w += 0.72;
-        else if (ch >= 'A' && ch <= 'Z') w += 0.64;
-        else w += 0.52;
+    const truncateToWidth = (str, maxW, fontSize, isBold) => {
+      const s = String(str || '');
+      if (estimateWidth(s, fontSize, isBold) <= maxW) return s;
+      let cut = s.length;
+      while (cut > 1 && estimateWidth(s.substring(0, cut) + '..', fontSize, isBold) > maxW) {
+        cut--;
       }
-      return w * fontSize * factor;
+      return s.substring(0, Math.max(1, cut)) + '..';
     };
 
-    const drawRightText = (xRight, y, font, size, rawText, isBold = false) => {
-      const safe = sanitize(rawText);
-      const textW = estimateWidth(String(rawText || ''), size, isBold);
-      const x = Math.max(margin, xRight - textW);
-      lines.push(`BT ${font} ${size} Tf ${x.toFixed(2)} ${y.toFixed(2)} Td (${safe}) Tj ET`);
+    const wrapToLines = (str, maxW, fontSize, isBold, maxLines = 2) => {
+      const raw = String(str || '').trim();
+      if (!raw) return ['-'];
+      const words = raw.split(/\s+/);
+      const out = [];
+      let current = '';
+      words.forEach((word) => {
+        const candidate = current ? `${current} ${word}` : word;
+        if (estimateWidth(candidate, fontSize, isBold) <= maxW) {
+          current = candidate;
+        } else {
+          if (current) {
+            out.push(current);
+            current = word;
+          } else {
+            out.push(truncateToWidth(word, maxW, fontSize, isBold));
+            current = '';
+          }
+        }
+      });
+      if (current) out.push(current);
+      if (out.length <= maxLines) return out;
+      const trimmed = out.slice(0, maxLines);
+      trimmed[maxLines - 1] = truncateToWidth(out.slice(maxLines - 1).join(' '), maxW, fontSize, isBold);
+      return trimmed;
     };
+
+    const textSize = this._resolveTextSize(options);
+    const ty = this._getPdfTypography(textSize);
+    const incArea = (options.includeArea !== undefined) ? !!options.includeArea : (options.includeAreaVolume !== undefined ? !!options.includeAreaVolume : false);
+    const incVol = (options.includeVolume !== undefined) ? !!options.includeVolume : (options.includeAreaVolume !== undefined ? !!options.includeAreaVolume : false);
+    const incNotes = (options.includeNotes !== undefined) ? !!options.includeNotes : false;
+    const incSign = !!options.includeSignature;
+    const commonUnit = options.commonUnit || '';
+    const areaUnitFormat = options.areaUnit || '';
+    const volumeUnitFormat = options.volumeUnit || '';
+    const displayItems = items.map(item => this.getDisplayItem(item, commonUnit, areaUnitFormat, volumeUnitFormat));
+    const dateStr = options.date || new Date().toLocaleDateString();
+    const rawTitle = String(options.title || 'SIZE SHEET');
+    const maxTitleChars = textSize === 'large' ? 36 : 44;
+    const titleText = rawTitle.length > maxTitleChars ? rawTitle.substring(0, maxTitleChars - 2) + '..' : rawTitle;
+    const metaSubText = this._buildDocMetaParts(items, {
+      onlyVerified,
+      commonUnit,
+      includeArea: incArea,
+      areaUnit: areaUnitFormat,
+      includeVolume: incVol,
+      volumeUnit: volumeUnitFormat
+    }).join('  |  ');
 
     // Prepare optional JPEG images (companyLogo & sketchData) from cache
     const xObjects = [];
@@ -638,231 +947,280 @@ const PDFGenerator = {
       ? this._imageCache[project.sketchData]
       : null;
 
-    let currentTop = height - (isCompact ? 34 : 38);
-
-    // Optional Company Branding Bar (matches .print-company-bar)
-    if (options.companyName || logoImg) {
-      let textX = margin;
-      if (logoImg) {
-        const logoName = `Im${xObjects.length + 1}`;
-        xObjects.push({ name: logoName, img: logoImg });
-        const maxLogoH = 22;
-        const logoScale = Math.min(maxLogoH / logoImg.height, 60 / logoImg.width);
-        const lw = logoImg.width * logoScale;
-        const lh = logoImg.height * logoScale;
-        lines.push(`q ${lw.toFixed(2)} 0 0 ${lh.toFixed(2)} ${margin} ${(currentTop - lh + 8).toFixed(2)} cm /${logoName} Do Q`);
-        textX = margin + lw + 8;
-      }
-      if (options.companyName) {
-        lines.push(`0 0 0 rg`);
-        lines.push(`BT /F2 10 Tf ${textX.toFixed(2)} ${currentTop} Td (${sanitize(options.companyName.toUpperCase())}) Tj ET`);
-      }
-      if (options.companyContact) {
-        lines.push(`0.35 0.35 0.35 rg`);
-        lines.push(`BT /F1 8 Tf ${textX.toFixed(2)} ${(currentTop - 10).toFixed(2)} Td (${sanitize(options.companyContact)}) Tj ET`);
-      }
-      const barBottom = currentTop - (options.companyContact ? 16 : 10);
-      currentTop = barBottom - 16;
+    let logoName = null;
+    if (logoImg) {
+      logoName = `Im${xObjects.length + 1}`;
+      xObjects.push({ name: logoName, img: logoImg });
     }
 
-    // Header: Title on left, Date on right + bottom divider (matches .print-page-header)
-    const dateStr = options.date || new Date().toLocaleDateString();
-    const titleSize = isCompact ? 13 : 15;
-    const maxTitleLen = 46;
-    const rawTitle = String(options.title || 'SIZE SHEET');
-    const titleText = rawTitle.length > maxTitleLen ? rawTitle.substring(0, maxTitleLen - 2) + '..' : rawTitle;
+    // Dynamic collision-free column widths computed via shared helper
+    const colLayout = this._computePdfColumnLayout(items, displayItems, ty, { textSize, incArea, incVol, incNotes });
+    const { totalTableWidth, wNotes, colX } = colLayout;
 
-    lines.push(`0 0 0 rg`);
-    lines.push(`BT /F2 ${titleSize} Tf ${margin} ${currentTop} Td (${sanitize(titleText)}) Tj ET`);
-    lines.push(`0.2 0.2 0.2 rg`);
-    drawRightText(width - margin, currentTop + 1, '/F1', 8, `Date: ${dateStr}`, false);
-    lines.push(`0.75 0.75 0.75 RG 0.6 w ${margin} ${currentTop - 9} m ${width - margin} ${currentTop - 9} l S`);
-    lines.push(`0 0 0 rg`);
+    const pages = [];
+    let lines = [];
+    let tableY = 0;
 
-    const incArea = (options.includeArea !== undefined) ? !!options.includeArea : (options.includeAreaVolume !== undefined ? !!options.includeAreaVolume : false);
-    const incVol = (options.includeVolume !== undefined) ? !!options.includeVolume : (options.includeAreaVolume !== undefined ? !!options.includeAreaVolume : false);
-    const incNotes = (options.includeNotes !== undefined) ? !!options.includeNotes : false;
-    const commonUnit = options.commonUnit || '';
-    const displayItems = items.map(item => this.getDisplayItem(item, commonUnit));
-
-    // Dynamic column layout matching renderPrintDOM()
-    const totalTableWidth = width - margin * 2;
-    const wNum = 24;
-    const wVal = (incArea || incVol) ? 120 : 140;
-    const wArea = incArea ? 62 : 0;
-    const wVol = incVol ? 62 : 0;
-
-    const fixedW = wNum + wVal + wArea + wVol;
-    const remW = Math.max(80, totalTableWidth - fixedW);
-    let wNotes = 0;
-    let wLabel = remW;
-    if (incNotes) {
-      wNotes = Math.min(135, Math.max(70, Math.floor(remW * 0.36)));
-      wLabel = remW - wNotes;
-    }
-
-    const colX = {
-      numCenter: margin + wNum / 2,
-      label: margin + wNum + 4,
-      valRight: margin + wNum + wLabel + wVal - 4,
-      areaRight: incArea ? (margin + wNum + wLabel + wVal + wArea - 4) : 0,
-      volRight: incVol ? (margin + wNum + wLabel + wVal + wArea + wVol - 4) : 0,
-      notes: incNotes ? (margin + wNum + wLabel + wVal + wArea + wVol + 6) : 0
+    const drawRightText = (xRight, y, font, size, rawText, isBold = false) => {
+      const safe = sanitize(rawText);
+      const textW = estimateWidth(String(rawText || ''), size, isBold);
+      const x = Math.max(margin, xRight - textW);
+      lines.push(`BT ${font} ${size} Tf ${x.toFixed(2)} ${y.toFixed(2)} Td (${safe}) Tj ET`);
     };
 
-    // Table Header (matches .print-table th)
-    const tableHeaderHeight = isCompact ? 16 : 18;
-    let tableY = currentTop - (isCompact ? 18 : 22);
-    lines.push(`0.6 0.6 0.6 RG 0.5 w ${margin} ${tableY - tableHeaderHeight} m ${width - margin} ${tableY - tableHeaderHeight} l S`);
-    lines.push(`0 0 0 rg`);
-    const thTextY = tableY - (isCompact ? 11 : 12.5);
-    lines.push(`BT /F2 7.5 Tf ${margin + 8} ${thTextY} Td (#) Tj ET`);
-    lines.push(`BT /F2 7.5 Tf ${colX.label} ${thTextY} Td (ITEM / DIMENSION) Tj ET`);
-    drawRightText(colX.valRight, thTextY, '/F2', 7.5, 'SIZE', true);
-    if (incArea) {
-      drawRightText(colX.areaRight, thTextY, '/F2', 7.5, 'AREA', true);
-    }
-    if (incVol) {
-      drawRightText(colX.volRight, thTextY, '/F2', 7.5, 'VOLUME', true);
-    }
-    if (incNotes) {
-      lines.push(`BT /F2 7.5 Tf ${colX.notes} ${thTextY} Td (NOTES / SPECS) Tj ET`);
-    }
+    const drawTableHeader = (yTop) => {
+      const tableHeaderHeight = ty.thHeight;
+      lines.push(`0.78 0.80 0.84 RG 0.7 w ${margin} ${(yTop - tableHeaderHeight).toFixed(2)} m ${(width - margin).toFixed(2)} ${(yTop - tableHeaderHeight).toFixed(2)} l S`);
+      lines.push(`0.20 0.25 0.33 rg`);
+      const thTextY = yTop - Math.round((tableHeaderHeight + ty.th * 0.65) * 0.52);
+      lines.push(`BT /F2 ${ty.th} Tf ${margin + 6} ${thTextY.toFixed(2)} Td (#) Tj ET`);
+      lines.push(`BT /F2 ${ty.th} Tf ${colX.label.toFixed(2)} ${thTextY.toFixed(2)} Td (ITEM / DIMENSION) Tj ET`);
+      drawRightText(colX.valRight, thTextY, '/F2', ty.th, 'SIZE', true);
+      if (incArea) drawRightText(colX.areaRight, thTextY, '/F2', ty.th, 'AREA', true);
+      if (incVol) drawRightText(colX.volRight, thTextY, '/F2', ty.th, 'VOLUME', true);
+      if (incNotes) lines.push(`BT /F2 ${ty.th} Tf ${colX.notes.toFixed(2)} ${thTextY.toFixed(2)} Td (NOTES / SPECS) Tj ET`);
+      lines.push(`0 0 0 rg`);
+      return yTop - tableHeaderHeight;
+    };
 
-    tableY -= tableHeaderHeight;
-    const rowHeight = isCompact ? 15 : 19;
+    const startPage = (isFirstPage) => {
+      if (lines.length > 0) {
+        pages.push(lines);
+      }
+      lines = ['q'];
+      let currentTop = height - 36;
 
-    const maxLabelLen = Math.max(16, Math.floor(wLabel / 5.2));
-    const maxNotesLen = incNotes ? Math.max(12, Math.floor(wNotes / 4.8)) : 0;
+      if (isFirstPage) {
+        // Optional Company Branding Bar (matches .print-company-bar)
+        if (options.companyName || logoImg) {
+          let textX = margin;
+          if (logoImg && logoName) {
+            const maxLogoH = 24;
+            const logoScale = Math.min(maxLogoH / logoImg.height, 64 / logoImg.width);
+            const lw = logoImg.width * logoScale;
+            const lh = logoImg.height * logoScale;
+            lines.push(`q ${lw.toFixed(2)} 0 0 ${lh.toFixed(2)} ${margin} ${(currentTop - lh + 8).toFixed(2)} cm /${logoName} Do Q`);
+            textX = margin + lw + 8;
+          }
+          if (options.companyName) {
+            lines.push(`0.06 0.09 0.16 rg`);
+            lines.push(`BT /F2 ${ty.company} Tf ${textX.toFixed(2)} ${currentTop.toFixed(2)} Td (${sanitize(options.companyName.toUpperCase())}) Tj ET`);
+          }
+          if (options.companyContact) {
+            lines.push(`0.38 0.43 0.50 rg`);
+            lines.push(`BT /F1 ${ty.contact} Tf ${textX.toFixed(2)} ${(currentTop - 11.5).toFixed(2)} Td (${sanitize(options.companyContact)}) Tj ET`);
+          }
+          const barBottom = currentTop - (options.companyContact ? 17 : 11);
+          lines.push(`0.82 0.85 0.90 RG 0.5 w ${margin} ${(barBottom - 4).toFixed(2)} m ${(width - margin).toFixed(2)} ${(barBottom - 4).toFixed(2)} l S`);
+          currentTop = barBottom - 19;
+        }
 
-    // Compute totals for area and volume by unit
+        // Main Header + Meta Sub-line + Date
+        lines.push(`0.06 0.09 0.16 rg`);
+        lines.push(`BT /F2 ${ty.title} Tf ${margin} ${currentTop.toFixed(2)} Td (${sanitize(titleText)}) Tj ET`);
+        lines.push(`0.28 0.33 0.41 rg`);
+        drawRightText(width - margin, currentTop + 1, '/F1', ty.meta, `Date: ${dateStr}`, false);
+        const metaOffsetY = Math.round(ty.title * 0.72) + 2;
+        lines.push(`0.39 0.45 0.55 rg`);
+        lines.push(`BT /F1 ${ty.meta} Tf ${margin} ${(currentTop - metaOffsetY).toFixed(2)} Td (${sanitize(metaSubText)}) Tj ET`);
+        const divY = currentTop - metaOffsetY - 7;
+        lines.push(`0.78 0.80 0.84 RG 0.75 w ${margin} ${divY.toFixed(2)} m ${(width - margin).toFixed(2)} ${divY.toFixed(2)} l S`);
+        lines.push(`0 0 0 rg`);
+        tableY = drawTableHeader(currentTop - ty.headerGap);
+      } else {
+        // Continuation Page Header
+        lines.push(`0.06 0.09 0.16 rg`);
+        lines.push(`BT /F2 ${ty.contTitle} Tf ${margin} ${currentTop.toFixed(2)} Td (${sanitize(titleText)} (Continued)) Tj ET`);
+        lines.push(`0.28 0.33 0.41 rg`);
+        drawRightText(width - margin, currentTop, '/F1', ty.meta, `Date: ${dateStr}`, false);
+        lines.push(`0.78 0.80 0.84 RG 0.6 w ${margin} ${(currentTop - 9).toFixed(2)} m ${(width - margin).toFixed(2)} ${(currentTop - 9).toFixed(2)} l S`);
+        lines.push(`0 0 0 rg`);
+        tableY = drawTableHeader(currentTop - ty.contHeaderGap);
+      }
+    };
+
+    startPage(true);
+
     const areaByUnit = {};
     const volByUnit = {};
 
-    const minTableBottom = sketchImg ? 230 : 95;
     if (items.length === 0) {
-      lines.push(`0.35 0.35 0.35 rg`);
+      lines.push(`0.38 0.43 0.50 rg`);
       const emptyMsg = onlyVerified ? 'No verified measurement records found to print' : 'No measurement records added yet';
-      lines.push(`BT /F1 8.5 Tf ${(width / 2 - 90).toFixed(2)} ${tableY - 18} Td (${emptyMsg}) Tj ET`);
-      tableY -= 26;
+      lines.push(`BT /F1 ${ty.label} Tf ${(width / 2 - 110).toFixed(2)} ${(tableY - 22).toFixed(2)} Td (${emptyMsg}) Tj ET`);
+      tableY -= 30;
     }
 
     items.forEach((item, idx) => {
       const display = displayItems[idx];
-      const vu = display.volumeUnit || display.unit || 'unit';
-      const au = display.areaUnit || (display.unit ? `${display.unit}2` : 'unit2');
-      if (display.area !== null) {
-        areaByUnit[au] = (areaByUnit[au] || 0) + display.area;
-      }
-      if (display.volume !== null) {
-        volByUnit[vu] = (volByUnit[vu] || 0) + display.volume;
-      }
+      const vu = this.formatPdfSafeUnit(display.volumeUnit || (display.unit ? `${display.unit}3` : 'unit3'));
+      const au = this.formatPdfSafeUnit(display.areaUnit || (display.unit ? `${display.unit}2` : 'unit2'));
+      if (display.area !== null) areaByUnit[au] = (areaByUnit[au] || 0) + display.area;
+      if (display.volume !== null) volByUnit[vu] = (volByUnit[vu] || 0) + display.volume;
 
-      if (tableY < minTableBottom) return; // Keep room for diagram / summary
-
-      const textY = tableY - (isCompact ? 10.5 : 13);
-
-      // # and Label
-      lines.push(`0.2 0.2 0.2 rg`);
-      const num = String(idx + 1).padStart(2, '0');
-      lines.push(`BT /F1 7.5 Tf ${margin + 7} ${textY} Td (${num}) Tj ET`);
-
-      lines.push(`0 0 0 rg`);
-      const label = item.label.length > maxLabelLen ? item.label.substring(0, maxLabelLen - 2) + '..' : item.label;
-      lines.push(`BT /F2 8.5 Tf ${colX.label} ${textY} Td (${sanitize(label)}) Tj ET`);
-
-      // Value + unit (right-aligned, bold black) + dotted leader between item & value
       const printValText = this.formatPrintValueText(display.value, item.label, display.unit);
       const valWithUnit = display.unit ? `${printValText} ${display.unit}` : printValText;
-      const labelEndX = colX.label + estimateWidth(label, 8.5, true) + 5;
-      const valStartX = Math.max(margin, colX.valRight - estimateWidth(valWithUnit, 8.5, true)) - 5;
-      if (valStartX - labelEndX > 6) {
-        lines.push(`0.5 0.5 0.5 RG 1.4 w [1.4 3.0] 0 d ${labelEndX.toFixed(2)} ${(textY + 1.2).toFixed(2)} m ${valStartX.toFixed(2)} ${(textY + 1.2).toFixed(2)} l S [] 0 d`);
+      const valActualW = estimateWidth(valWithUnit, ty.val, true);
+      const availInlineLabelW = (colX.valRight - colX.label) - valActualW - 10;
+      const fullItemSpanW = Math.max(80, colX.valRight - colX.label);
+      const needsWrapLabel = estimateWidth(item.label, ty.label, true) > availInlineLabelW;
+
+      const notesLines = incNotes ? wrapToLines(item.notes || '-', Math.max(44, wNotes - 6), ty.notes, false, 2) : [];
+      const extraH = Math.max(needsWrapLabel ? ty.subLineHeight : 0, notesLines.length > 1 ? ty.noteLineHeight : 0);
+      const rowHeight = ty.rowHeight + extraH;
+
+      if (tableY - rowHeight < ty.minRowY) {
+        startPage(false);
       }
-      drawRightText(colX.valRight, textY, '/F2', 8.5, valWithUnit, true);
+
+      const textY = extraH > 0
+        ? (tableY - Math.round(ty.label + 4))
+        : (tableY - Math.round((ty.rowHeight + ty.label * 0.65) * 0.52));
+
+      // Subtle row bottom divider
+      lines.push(`0.93 0.95 0.97 RG 0.35 w ${margin} ${(tableY - rowHeight).toFixed(2)} m ${(width - margin).toFixed(2)} ${(tableY - rowHeight).toFixed(2)} l S`);
+
+      // # and Label
+      lines.push(`0.28 0.33 0.41 rg`);
+      const num = String(idx + 1).padStart(2, '0');
+      lines.push(`BT /F1 ${ty.num} Tf ${margin + 6} ${textY.toFixed(2)} Td (${num}) Tj ET`);
+
+      lines.push(`0.06 0.09 0.16 rg`);
+      if (needsWrapLabel) {
+        const labelLine = truncateToWidth(item.label, fullItemSpanW, ty.label, true);
+        const valY = textY - ty.subLineHeight;
+        lines.push(`BT /F2 ${ty.label} Tf ${colX.label.toFixed(2)} ${textY.toFixed(2)} Td (${sanitize(labelLine)}) Tj ET`);
+        drawRightText(colX.valRight, valY, '/F2', ty.val, valWithUnit, true);
+      } else {
+        const label = truncateToWidth(item.label, Math.max(36, availInlineLabelW), ty.label, true);
+        lines.push(`BT /F2 ${ty.label} Tf ${colX.label.toFixed(2)} ${textY.toFixed(2)} Td (${sanitize(label)}) Tj ET`);
+
+        // Dotted leader between item & value
+        const labelEndX = colX.label + estimateWidth(label, ty.label, true) + 5;
+        const valStartX = Math.max(margin, colX.valRight - valActualW) - 5;
+        if (valStartX - labelEndX > 6) {
+          lines.push(`0.55 0.60 0.68 RG 1.2 w [1.2 3.0] 0 d ${labelEndX.toFixed(2)} ${(textY + 1.5).toFixed(2)} m ${valStartX.toFixed(2)} ${(textY + 1.5).toFixed(2)} l S [] 0 d`);
+        }
+        drawRightText(colX.valRight, textY, '/F2', ty.val, valWithUnit, true);
+      }
 
       if (incArea) {
-        const aUnit = display.areaUnit || (display.unit ? `${display.unit}2` : '');
-        const aStr = display.area !== null ? `${this.formatAreaNumber(display.area)} ${aUnit}` : '-';
-        drawRightText(colX.areaRight, textY, '/F2', 7.5, aStr, true);
+        const aStr = display.area !== null ? `${this.formatAreaNumber(display.area)} ${au}` : '-';
+        drawRightText(colX.areaRight, textY, '/F2', ty.metric, aStr, true);
       }
 
       if (incVol) {
-        const vStr = display.volume !== null ? `${this.formatNumber(display.volume)} ${display.volumeUnit || display.unit || ''}3` : '-';
-        drawRightText(colX.volRight, textY, '/F2', 7.5, vStr, true);
+        const vStr = display.volume !== null ? `${this.formatVolumeNumber(display.volume)} ${vu}` : '-';
+        drawRightText(colX.volRight, textY, '/F2', ty.metric, vStr, true);
       }
 
       if (incNotes) {
-        lines.push(`0.2 0.2 0.2 rg`);
-        const notes = (item.notes || '-').substring(0, maxNotesLen);
-        lines.push(`BT /F1 7.5 Tf ${colX.notes} ${textY} Td (${sanitize(notes)}) Tj ET`);
+        lines.push(`0.28 0.33 0.41 rg`);
+        notesLines.forEach((nLine, lIdx) => {
+          lines.push(`BT /F1 ${ty.notes} Tf ${colX.notes.toFixed(2)} ${(textY - lIdx * ty.noteLineHeight).toFixed(2)} Td (${sanitize(nLine)}) Tj ET`);
+        });
       }
 
       tableY -= rowHeight;
     });
 
-    const areaTotalStrs = Object.entries(areaByUnit).map(
-      ([u, val]) => `${this.formatAreaNumber(val)} ${u}`
-    );
-    const volTotalStrs = Object.entries(volByUnit).map(
-      ([u, val]) => `${this.formatNumber(val)} ${u}3`
-    );
-
+    const areaTotalStrs = Object.entries(areaByUnit).map(([u, val]) => `${this.formatAreaNumber(val)} ${u}`);
+    const volTotalStrs = Object.entries(volByUnit).map(([u, val]) => `${this.formatVolumeNumber(val)} ${u}`);
     const hasTotals = (incArea && areaTotalStrs.length > 0) || (incVol && volTotalStrs.length > 0);
-    const incSign = !!options.includeSignature;
-    const summaryReserve = (hasTotals || incSign) ? 72 : 36;
+    const summaryReserve = (hasTotals || incSign) ? ty.summaryReserve : 36;
 
-    // Optional Diagram / Visual Note (matches .print-sketch-column)
-    if (sketchImg && tableY - summaryReserve > 70) {
-      const sketchTop = tableY - 14;
-      lines.push(`0.2 0.2 0.2 rg`);
-      lines.push(`BT /F2 7.5 Tf ${margin} ${sketchTop} Td (DIAGRAM / VISUAL NOTE) Tj ET`);
-
-      const availH = Math.max(40, sketchTop - summaryReserve - 10);
-      const availW = totalTableWidth;
-      const scale = Math.min(availW / sketchImg.width, availH / sketchImg.height);
+    // Optional Diagram / Visual Note cleanly framed
+    if (sketchImg) {
+      if (tableY - summaryReserve - 16 < 115) {
+        startPage(false);
+        tableY = height - 62;
+      }
+      const boxTop = tableY - 12;
+      const maxSketchH = clamp(boxTop - summaryReserve - 24, 90, 220);
+      const innerW = totalTableWidth - 20;
+      const scale = Math.min(innerW / sketchImg.width, maxSketchH / sketchImg.height);
       const sw = sketchImg.width * scale;
       const sh = sketchImg.height * scale;
-      const sx = margin + (availW - sw) / 2;
-      const sy = sketchTop - 8 - sh;
+      const boxH = sh + 30;
+      const boxBottom = boxTop - boxH;
 
+      // Subtle bordered card around diagram
+      lines.push(`0.97 0.98 0.99 rg ${margin} ${boxBottom.toFixed(2)} ${totalTableWidth.toFixed(2)} ${boxH.toFixed(2)} re f`);
+      lines.push(`0.88 0.90 0.94 RG 0.6 w ${margin} ${boxBottom.toFixed(2)} ${totalTableWidth.toFixed(2)} ${boxH.toFixed(2)} re S`);
+      lines.push(`0.28 0.33 0.41 rg`);
+      lines.push(`BT /F2 ${ty.sketchTitle} Tf ${margin + 10} ${(boxTop - 13).toFixed(2)} Td (DIAGRAM / VISUAL NOTE) Tj ET`);
+
+      const sx = margin + (totalTableWidth - sw) / 2;
+      const sy = boxBottom + 8;
       const sketchName = `Im${xObjects.length + 1}`;
       xObjects.push({ name: sketchName, img: sketchImg });
       lines.push(`q ${sw.toFixed(2)} 0 0 ${sh.toFixed(2)} ${sx.toFixed(2)} ${sy.toFixed(2)} cm /${sketchName} Do Q`);
+      tableY = boxBottom - 12;
     }
 
-    // Summary & Signature Block at bottom (matches .print-summary-box)
+    // Summary & Signature Block at bottom of final page
     if (hasTotals || incSign) {
+      if (tableY < ty.summaryReserve + 12) {
+        startPage(false);
+      }
       const bottomY = 34;
-      lines.push(`0.83 0.83 0.83 RG 0.5 w ${margin} ${bottomY + 34} m ${width - margin} ${bottomY + 34} l S`);
+      const sigW = ty.sigW;
+      const sig2X = width - margin - sigW;
+      const sig1X = sig2X - sigW - 18;
+      const totalsMaxW = incSign ? Math.max(120, sig1X - margin - 14) : totalTableWidth;
 
+      const wrappedTotalLines = [];
       if (hasTotals) {
-        lines.push(`0 0 0 rg`);
-        let totParts = [];
-        if (incArea && areaTotalStrs.length > 0) totParts.push(`Total Area: ${areaTotalStrs.join(', ')}`);
-        if (incVol && volTotalStrs.length > 0) totParts.push(`Total Vol: ${volTotalStrs.join(', ')}`);
-        lines.push(`BT /F2 8 Tf ${margin} ${bottomY + 18} Td (${sanitize(totParts.join('   |   '))}) Tj ET`);
+        if (incArea && areaTotalStrs.length > 0) {
+          wrapToLines(`Total Area: ${areaTotalStrs.join(', ')}`, totalsMaxW, ty.totals, true, 2).forEach(l => wrappedTotalLines.push(l));
+        }
+        if (incVol && volTotalStrs.length > 0) {
+          wrapToLines(`Total Vol: ${volTotalStrs.join(', ')}`, totalsMaxW, ty.totals, true, 2).forEach(l => wrappedTotalLines.push(l));
+        }
+      }
+
+      const dividerY = Math.max(bottomY + 42, bottomY + 18 + wrappedTotalLines.length * ty.totalLineHeight);
+      lines.push(`0.82 0.85 0.90 RG 0.6 w ${margin} ${dividerY.toFixed(2)} m ${(width - margin).toFixed(2)} ${dividerY.toFixed(2)} l S`);
+
+      if (wrappedTotalLines.length > 0) {
+        lines.push(`0.06 0.09 0.16 rg`);
+        let tyPos = dividerY - 14;
+        wrappedTotalLines.forEach((tLine) => {
+          lines.push(`BT /F2 ${ty.totals} Tf ${margin} ${tyPos.toFixed(2)} Td (${sanitize(tLine)}) Tj ET`);
+          tyPos -= ty.totalLineHeight;
+        });
       }
 
       if (incSign) {
-        const sigW = 115;
-        const sig2X = width - margin - sigW;
-        const sig1X = sig2X - sigW - 18;
-        lines.push(`0.4 0.4 0.4 RG 0.5 w`);
-        lines.push(`${sig1X} ${bottomY + 14} m ${sig1X + sigW} ${bottomY + 14} l S`);
-        lines.push(`${sig2X} ${bottomY + 14} m ${sig2X + sigW} ${bottomY + 14} l S`);
+        lines.push(`0.48 0.54 0.62 RG 0.5 w`);
+        lines.push(`${sig1X.toFixed(2)} ${bottomY + 16} m ${(sig1X + sigW).toFixed(2)} ${bottomY + 16} l S`);
+        lines.push(`${sig2X.toFixed(2)} ${bottomY + 16} m ${(sig2X + sigW).toFixed(2)} ${bottomY + 16} l S`);
 
-        lines.push(`0.25 0.25 0.25 rg`);
-        lines.push(`BT /F1 7 Tf ${sig1X + 20} ${bottomY + 4} Td (Measured By / Date) Tj ET`);
-        lines.push(`BT /F1 7 Tf ${sig2X + 18} ${bottomY + 4} Td (Approved / Customer) Tj ET`);
+        const sig1Label = 'Measured By / Date';
+        const sig2Label = 'Approved / Customer';
+        const sig1LabelX = sig1X + Math.max(0, (sigW - estimateWidth(sig1Label, ty.sign, false)) / 2);
+        const sig2LabelX = sig2X + Math.max(0, (sigW - estimateWidth(sig2Label, ty.sign, false)) / 2);
+        lines.push(`0.35 0.40 0.48 rg`);
+        lines.push(`BT /F1 ${ty.sign} Tf ${sig1LabelX.toFixed(2)} ${bottomY + 4} Td (${sig1Label}) Tj ET`);
+        lines.push(`BT /F1 ${ty.sign} Tf ${sig2LabelX.toFixed(2)} ${bottomY + 4} Td (${sig2Label}) Tj ET`);
       }
     }
 
-    lines.push('Q');
+    pages.push(lines);
+
+    // Stamp subtle footer with Page X of Y on every page
+    const totalPages = pages.length;
+    const finalizedStreams = pages.map((pageLines, pIdx) => {
+      const pageNumText = `Page ${pIdx + 1} of ${totalPages}`;
+      const numW = estimateWidth(pageNumText, ty.footer, false);
+      pageLines.push(`0.48 0.54 0.62 rg`);
+      pageLines.push(`BT /F1 ${ty.footer} Tf ${margin} 16 Td (SizeNotes Measurement Sheet) Tj ET`);
+      pageLines.push(`BT /F1 ${ty.footer} Tf ${(width - margin - numW).toFixed(2)} 16 Td (${sanitize(pageNumText)}) Tj ET`);
+      pageLines.push('Q');
+      return pageLines.join('\n');
+    });
 
     const encoder = new TextEncoder();
-    const streamContent = lines.join('\n');
-    const streamBytes = encoder.encode(streamContent);
 
     // Build standard PDF 1.4 structure with binary-safe byte offsets
     const chunks = [];
@@ -890,20 +1248,23 @@ const PDFGenerator = {
       }
     };
 
-    const xObjRefs = xObjects.map((xo, idx) => `/${xo.name} ${7 + idx} 0 R`).join(' ');
+    const firstImgObjNum = 5;
+    const xObjRefs = xObjects.map((xo, idx) => `/${xo.name} ${firstImgObjNum + idx} 0 R`).join(' ');
     const resourcesDict = xObjRefs
-      ? `<< /Font << /F1 4 0 R /F2 5 0 R >> /XObject << ${xObjRefs} >> >>`
-      : `<< /Font << /F1 4 0 R /F2 5 0 R >> >>`;
+      ? `<< /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${xObjRefs} >> >>`
+      : `<< /Font << /F1 3 0 R /F2 4 0 R >> >>`;
+
+    const firstPageObjNum = firstImgObjNum + xObjects.length;
+    const pageObjIds = finalizedStreams.map((_, idx) => firstPageObjNum + idx * 2);
+    const kidsRef = pageObjIds.map(id => `${id} 0 R`).join(' ');
 
     appendObj(1, `<< /Type /Catalog /Pages 2 0 R >>`);
-    appendObj(2, `<< /Type /Pages /Kids [3 0 R] /Count 1 >>`);
-    appendObj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] /Resources ${resourcesDict} /Contents 6 0 R >>`);
-    appendObj(4, `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>`);
-    appendObj(5, `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>`);
-    appendObj(6, `<< /Length ${streamBytes.length} >>\nstream\n`, streamBytes, `\nendstream`);
+    appendObj(2, `<< /Type /Pages /Kids [${kidsRef}] /Count ${finalizedStreams.length} >>`);
+    appendObj(3, `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>`);
+    appendObj(4, `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>`);
 
     xObjects.forEach((xo, idx) => {
-      const objNum = 7 + idx;
+      const objNum = firstImgObjNum + idx;
       const img = xo.img;
       appendObj(
         objNum,
@@ -913,7 +1274,15 @@ const PDFGenerator = {
       );
     });
 
-    const totalObjs = 7 + xObjects.length;
+    finalizedStreams.forEach((streamStr, idx) => {
+      const pageObjId = firstPageObjNum + idx * 2;
+      const contentObjId = pageObjId + 1;
+      const streamBytes = encoder.encode(streamStr);
+      appendObj(pageObjId, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] /Resources ${resourcesDict} /Contents ${contentObjId} 0 R >>`);
+      appendObj(contentObjId, `<< /Length ${streamBytes.length} >>\nstream\n`, streamBytes, `\nendstream`);
+    });
+
+    const totalObjs = firstPageObjNum + finalizedStreams.length * 2;
     const xrefOffset = byteLen;
     pushAscii(`xref\n0 ${totalObjs}\n0000000000 65535 f \n`);
     for (let i = 1; i < totalObjs; i++) {
@@ -978,8 +1347,7 @@ const PDFGenerator = {
     ];
 
     items.forEach((item, idx) => {
-      const geom = this.getItemGeometry(item);
-      const display = this.getDisplayItem(item, options.commonUnit || '');
+      const display = this.getDisplayItem(item, options.commonUnit || '', options.areaUnit || '', options.volumeUnit || '');
       const row = [
         idx + 1,
         item.label || '',
@@ -988,11 +1356,11 @@ const PDFGenerator = {
       ];
       if (incArea) {
         const aUnit = display.areaUnit || (display.unit ? `${display.unit}²` : (item.unit ? `${item.unit}²` : ''));
-        row.push(display.area !== null ? `${Math.round(display.area * 100) / 100} ${aUnit}` : '');
+        row.push(display.area !== null ? `${this.formatAreaNumber(display.area).replace(/,/g, '')} ${aUnit}` : '');
       }
       if (incVolume) {
-        const vUnit = display.volumeUnit || display.unit || item.unit || '';
-        row.push(display.volume !== null ? `${Math.round(display.volume * 100) / 100} ${vUnit}³` : '');
+        const vUnit = display.volumeUnit || (display.unit ? `${display.unit}³` : (item.unit ? `${item.unit}³` : ''));
+        row.push(display.volume !== null ? `${this.formatVolumeNumber(display.volume).replace(/,/g, '')} ${vUnit}` : '');
       }
       row.push(item.verified ? 'Yes' : 'No');
       if (incNotes) {

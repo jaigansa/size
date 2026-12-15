@@ -7,7 +7,7 @@ A mobile web application designed for rapid on-site measurement notes, photo ann
 ## ✨ Features
 
 - **📱 Single Screen Architecture & 5 Pro Color Themes**:
-  - No bottom navigation tabs, zero top tabs.
+  - Clean header with a **slide-over glassmorphic hamburger navigation drawer** combining Sheets, Sketch, PDF Export, Templates, Converter, and Theme controls, paired with a quick floating **`+`** button.
   - Every secondary action, editor, sketchpad, template, and export function is handled through native-feeling **slide-up popups and modals**.
   - **🎨 Live Color Themes & Sunlight Outdoor Mode**:
     - **Obsidian Azure**: Modern OLED deep black with electric cyan accents.
@@ -93,7 +93,7 @@ xdg-open index.html
 
 ## 🖨️ Printing, Sharing or Saving on Mobile
 
-1. Tap **"PDF"** (top header button or bottom floating action bar) to open the print & export sheet.
+1. Open the **Navigation Menu** (hamburger button in top-right) and tap **"Export & Print PDF"**.
 2. Customize your sheet using the column toggles (**Area**, **Volume**, **Notes**) or select a common conversion unit.
 3. Tap **"Download PDF"** to download the standalone `.pdf` binary file offline.
 4. Tap **"Share"** to open your device's native share sheet (WhatsApp, Messages, AirDrop, Gmail).
